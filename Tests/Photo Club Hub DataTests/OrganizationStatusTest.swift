@@ -26,7 +26,12 @@ import Foundation // for Bundle
                 "May no longer be active")
     }
 
-    @Test("The labels are translated into Dutch") func labelsInDutch() {
+    // Some builds, such as `swift build` on the GitHub Cloud/runner, copy the String Catalog without compiling it.
+    // They contain no Dutch translations to check.
+    @Test("The labels are translated into Dutch",
+          .enabled(if: Bundle.photoClubHubDataModule.path(forResource: "nl", ofType: "lproj") != nil,
+                   "The String Catalog is not compiled in this build"))
+    func labelsInDutch() {
         let dutch = Bundle.photoClubHubDataModuleForLanguage("nl")
         #expect(OrganizationStatus.inactive.displayNameForHTML(languageBundle: dutch) ==
                 "Niet meer actief")
