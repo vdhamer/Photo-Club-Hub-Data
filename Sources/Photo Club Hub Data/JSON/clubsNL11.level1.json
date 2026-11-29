@@ -79,6 +79,7 @@
                 "longitude": 4.67933
             },
             "optional": {
+                "website": "https://khabbaz.nl/culturele-kaart/fotoclub-aquarijn",
                 "remark": [
                     {
                         "language": "EN",
@@ -91,7 +92,6 @@
                 ],
                 "logbook": [
                     {
-                        "website": "https://khabbaz.nl/culturele-kaart/fotoclub-aquarijn",
                         "date": "2026-11-29",
                         "author": "list maintainer",
                         "text": "Never listed before. Found on 29 Nov 2026 through a search for clubs in the Alphen aan den Rijn area, and checked on khabbaz.nl; no website of its own. Meets once a month on Thursday at 19:30 in Buurthuis Aquarijn, Cantharel 10. The pin is that venue."
