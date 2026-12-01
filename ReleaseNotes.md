@@ -7,6 +7,32 @@ TO-DO
 
 ---------------------------------------------------------------------------
 
+### 3.11.0 (GitHub commit ???????) ??-12-2026
+
+DATA
+
+All mirrored in the iOS repo's live copy, which is what the apps load; the files here are the bundled fallback.
+
+* `clubsBE-Brussel`, `clubsBE-Limburg`, `clubsBE-OostVlaanderen`, `clubsBE-VlaamsBrabant`, `clubsBE-WestVlaanderen` (new), `clubsBE-Antwerpen` and `clubsBE` (Level 1)
+163 Belgian clubs added, of which 148 are active. `clubsBE` now holds only includes, one file per province plus Brussels. The 4 clubs it still held and 6 clubs in `clubsBE-Antwerpen` that are outside that province moved to the file of their own province. `Package.swift` lists the five new files (Data#110, Data#120).
+
+* `clubsNL03` to `clubsNL06`, `clubsNL08`, `clubsNL10`, `clubsNL11` and `clubsNL15` to `clubsNL17` (Level 1)
+29 Dutch clubs added, of which 11 are active. The other 18 have a log entry whose `"status"` is `"possiblyInactive"` (13), `"inactive"` (3) or `"rejected"` (2). One of them, Fotocollectief ISO 2016 (Den Bosch), returns after being removed in iOS 3.0.4 (Data#91, Data#94).
+
+* `fgDeGender` (Level 2)
+One member's website removed at their request. An existing install keeps the stored address until it reloads its data.
+
+MODEL
+
+* __Model version `Photo_Club_Hub_3_11_0`.__
+Opened as a copy of `3_10_0`, for the changes planned for this release.
+
+TESTS
+
+* `OrganizationStatusTest` skips its check of the Dutch labels when the build has no compiled String Catalog, as on the GitHub runner.
+
+---------------------------------------------------------------------------
+
 ### 3.10.1 (GitHub commit e6be664) 24-11-2026
 
 DATA
