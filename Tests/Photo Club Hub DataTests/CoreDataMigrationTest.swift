@@ -52,6 +52,7 @@ import CoreData // for NSPersistentStoreCoordinator
 
         // The attributes that the old model lacked, with their defaults.
         #expect(club.badWebsites_ == nil)
+        #expect(club.isTemplate == false) // new in 3_11_0 (Data#111)
         let expertises: [Expertise] = try context.fetch(Expertise.fetchRequest())
         #expect(expertises.map(\.id_) == ["migratedExpertise"])
         #expect(expertises.first?.obsolete == false)
