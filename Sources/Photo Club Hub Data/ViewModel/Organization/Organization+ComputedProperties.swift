@@ -225,6 +225,13 @@ extension Organization {
         NSPredicate(format: "status_ != %@", OrganizationStatus.rejected.rawValue)
     }
 
+    // Leaves out the template organizations: imaginary examples for maintainers, flagged in Level 1 (Data#111).
+    // Apps apply it unless a toggle/checkbox for templates is on (#900, HTML#281). Testing for NO is safe, because
+    // isTemplate is never nil.
+    public static var nonTemplatePredicate: NSPredicate {
+        NSPredicate(format: "isTemplate == NO")
+    }
+
     // Stored as one string with a URL per line. The encoding is internal, so it can change without apps noticing.
     // Separated by newlines because a newline can't occur in a valid URL, whereas a ";" can.
     public var badWebsites: [URL] {

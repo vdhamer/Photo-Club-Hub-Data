@@ -34,6 +34,11 @@ extension MemberPortfolio { // expose computed properties (some related to handl
         NSPredicate(format: "organization_.status_ != %@", OrganizationStatus.rejected.rawValue)
     }
 
+    // The counterpart for `Organization.nonTemplatePredicate` (Data#111): leaves out the portfolios of template org's.
+    public static var nonTemplateOrganizationPredicate: NSPredicate {
+        NSPredicate(format: "organization_.isTemplate == NO")
+    }
+
     public var membershipStartDate: Date? {
         get { return membershipStartDate_ }
         set { membershipStartDate_ = newValue }
