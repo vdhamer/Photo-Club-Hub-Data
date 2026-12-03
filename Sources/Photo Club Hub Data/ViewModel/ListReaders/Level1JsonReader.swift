@@ -251,7 +251,7 @@ class Level1JsonReader {
         guard jsonOptionals[key].exists() else { return false }
         // `.bool` is nil for anything but a JSON boolean, such as "true" or 1.
         guard let isTemplate: Bool = jsonOptionals[key].bool else {
-            ifDebugFatalError("\(fullName) for \(fullName) has an \(key) that isn't a JSON boolean")
+            ifDebugFatalError("\(fullName) has a value for \(key) that isn't a JSON boolean")
             return false
         }
         return isTemplate
