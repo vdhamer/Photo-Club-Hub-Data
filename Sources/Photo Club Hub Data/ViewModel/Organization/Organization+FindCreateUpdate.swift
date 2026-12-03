@@ -148,6 +148,10 @@ extension Organization {
             self.status_ = status.rawValue
             modified = true }
 
+        if let isTemplate = optionalFields.isTemplate, self.isTemplate != isTemplate {
+            self.isTemplate = isTemplate
+            modified = true }
+
         // Before the website, which depends on the bad websites being up to date.
         if let badWebsites = optionalFields.badWebsites {
             let newBadWebsites: String? = badWebsites.isEmpty ? nil : badWebsites.joined(separator: "\n")

@@ -174,8 +174,9 @@ struct Level1LogbookBadDataTests {
 
     // MARK: - A Level 2 file
 
-    // Until Data#92, a Level 2 file can't supply these. Its other fields still load as usual.
-    @Test("A logbook or badWebsites in a Level 2 file stops a Debug build, and a Release build ignores it",
+    // Until Data#92, a Level 2 file can't supply a logbook or badWebsites, and it never supplies isTemplate (Data#111).
+    // Its other fields still load as usual.
+    @Test("A logbook, badWebsites or isTemplate in a Level 2 file stops a Debug build, and a Release build ignores it",
           .usesIfDebugFatalErrorSpy)
     func level2LogbookKeysStopDebug() async throws {
         let spy = makeIfDebugFatalErrorSpy()
@@ -190,10 +191,12 @@ struct Level1LogbookBadDataTests {
                                     useOnlyInBundleFile: true)
         #expect(spy.messages.contains { $0.contains("Level 2 Keys Club has a logbook") })
         #expect(spy.messages.contains { $0.contains("Level 2 Keys Club has a badWebsites") })
+        #expect(spy.messages.contains { $0.contains("Level 2 Keys Club has an isTemplate") }) // Data#111
 
         let club = try store.organization("Level 2 Keys Club")
         #expect(club.logEntries.isEmpty)
         #expect(club.badWebsites.isEmpty)
+        #expect(club.isTemplate == false)
         #expect(club.organizationWebsite == URL(string: "https://www.level2-keys.example.org"))
     }
 

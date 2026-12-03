@@ -225,7 +225,8 @@ class Level1JsonReader {
             maintainerEmail: maintainerEmail,
             localizedRemarks: localizedRemarks
         )
-        // A Level 1 record without these keys has no log or bad websites and is active, so always set them.
+        // A Level 1 record without these keys has no log or bad websites, is active and isn't a template,
+        // so always set them.
         let logEntries: [LogEntryFields] = logEntries(jsonOptionals: jsonOrganizationOptionals,
                                                       fullName: idPlus.fullName)
         optionalFields.logEntries = logEntries
@@ -235,11 +236,25 @@ class Level1JsonReader {
         let decidingEntry: LogEntryFields? = logEntries.last { $0.status != nil }
         let statusDefault: OrganizationStatus = .active
         optionalFields.status = decidingEntry?.status ?? statusDefault
+        optionalFields.isTemplate = isTemplate(jsonOptionals: jsonOrganizationOptionals, fullName: idPlus.fullName)
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: organizationTypeEnum,
                                           idPlus: idPlus,
                                           coordinates: coordinates,
                                           optionalFields: optionalFields)
+    }
+
+    /// Reads the optional `"isTemplate"` key of a Level 1 record (Data#111). Absent means false.
+    /// A value that isn't a JSON boolean stops a Debug build, and a release build reads it as false.
+    private static func isTemplate(jsonOptionals: JSON, fullName: String) -> Bool {
+        let key = "isTemplate"
+        guard jsonOptionals[key].exists() else { return false }
+        // `.bool` is nil for anything but a JSON boolean, such as "true" or 1.
+        guard let isTemplate: Bool = jsonOptionals[key].bool else {
+            ifDebugFatalError("\(fullName) for \(fullName) has an \(key) that isn't a JSON boolean")
+            return false
+        }
+        return isTemplate
     }
 
     // MARK: - Level 1's LogBook support
