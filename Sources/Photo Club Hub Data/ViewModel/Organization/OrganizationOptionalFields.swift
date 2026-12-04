@@ -26,7 +26,7 @@ public struct OrganizationOptionalFields {
     var logEntries: [LogEntryFields]? // in array order: the only order the entries have
     var badWebsites: [String]? // as written in the file, because parsing a URL can rewrite it (Data#63)
     var status: OrganizationStatus? // separate from logEntries, because a Level 2 log won't decide this (Data#92)
-    var isTemplate: Bool? // an imaginary example organization for maintainers (Data#111)
+    var isTemplate: Bool? // fictional sample organizations for data maintainers (Data#111)
 
     public init(organizationWebsite: URL? = nil,
                 level2URL: URL? = nil,
