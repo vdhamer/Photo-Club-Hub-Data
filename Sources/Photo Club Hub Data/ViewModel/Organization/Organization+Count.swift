@@ -9,19 +9,16 @@ import CoreData
 
 extension Organization {
 
-    /// What the apps show with all their switches for inactive and template organizations off:
-    /// active organizations (Data#116) that aren't templates (Data#111).
-    public static var defaultVisibilityPredicate: NSPredicate {
-        NSCompoundPredicate(andPredicateWithSubpredicates: [activePredicate, nonTemplatePredicate])
-    }
-
-    /// Counts the organizations of one type that pass `visibility`.
-    /// An app passes the same status and template filter that its lists use, so that a count on screen matches the
-    /// list the user sees (#891, #900). That filter shouldn't include the app's switches for organization types:
-    /// the iOS README says how many clubs there are, which shouldn't drop to 0 when clubs are switched off.
+    /// Counts the organizations of one type.
+    /// The counted organizations also need to have at least one of `traits` (Data#111).
+    ///
+    /// An app passes the traits its switches show, so that an on-screen count matches the visible list (#891, #900).
+    /// The app's switch for `organizationTypeE` itself doesn't apply:
+    /// the result is how many there would be on screen if that type were switched on;
+    /// the iOS README says how many clubs there are, even when clubs are switched off.
     public static func count(context: NSManagedObjectContext,
                              organizationTypeE: OrganizationTypeEnum,
-                             visibility: NSPredicate = defaultVisibilityPredicate) -> Int {
+                             including traits: Set<OrganizationTrait>) -> Int {
 
         let organizationCount: Int = context.performAndWait {
 
@@ -32,7 +29,7 @@ extension Organization {
             let predicateFormat: String = "organizationType_ = %@" // avoid localization
             let typePredicate = NSPredicate(format: predicateFormat, argumentArray: [organizationType])
             fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [typePredicate,
-                                                                                         Organization.activePredicate])
+                                                                                         predicate(including: traits)])
 
             do {
                 return try context.fetch(fetchRequest).count

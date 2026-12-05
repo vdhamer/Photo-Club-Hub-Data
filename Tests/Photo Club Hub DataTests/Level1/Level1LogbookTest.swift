@@ -231,8 +231,8 @@ import CoreLocation // for CLLocationCoordinate2D
 
     @Test("count includes only active organizations") func countIncludesOnlyActive() async throws {
         await store.loadLevel1File(fileName: "logbookTest")
-        #expect(Organization.count(context: store.viewContext, organizationTypeE: .club) == 6)
-        #expect(Organization.count(context: store.viewContext, organizationTypeE: .museum) == 0)
+        #expect(Organization.count(context: store.viewContext, organizationTypeE: .club, including: [.standard]) == 6)
+        #expect(Organization.count(context: store.viewContext, organizationTypeE: .museum, including: [.standard]) == 0)
     }
 
     @Test("The MemberPortfolio predicates match the portfolios of the same organizations")

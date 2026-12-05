@@ -28,10 +28,11 @@ public enum OrganizationTrait: CaseIterable, Sendable {
     /// knows it has been examined before, but doesn't meet the criteria. Data#125 plans to rename it.
     case rejected
 
-    // MARK: - generate full predicaate
+    // MARK: - generate full predicate
 
     /// Matches the organizations with at least one of `traits`. An empty set matches nothing, as with members.
-    /// `keyPathPrefix` leads to the organization: "" from an Organization, "organization_." from a MemberPortfolio.
+    /// It serves both Organization and MemberPortfolio fetches, so `keyPathPrefix` leads to the organization:
+    /// `""` from an Organization, `"organization_."` from a MemberPortfolio.
     static func predicate(including traits: Set<OrganizationTrait>, keyPathPrefix: String) -> NSPredicate {
         guard traits.isEmpty == false else { return NSPredicate(value: false) }
 
