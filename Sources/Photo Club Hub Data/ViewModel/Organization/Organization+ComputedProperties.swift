@@ -225,6 +225,12 @@ extension Organization {
         NSPredicate(format: "status_ != %@", OrganizationStatus.rejected.rawValue)
     }
 
+    // Matches the organizations with at least one of `traits`: the ones an app's switches show (Data#111, #900,
+    // HTML#281).
+    public static func predicate(including traits: Set<OrganizationTrait>) -> NSPredicate {
+        OrganizationTrait.predicate(including: traits, keyPathPrefix: "")
+    }
+
     // Stored as one string with a URL per line. The encoding is internal, so it can change without apps noticing.
     // Separated by newlines because a newline can't occur in a valid URL, whereas a ";" can.
     public var badWebsites: [URL] {

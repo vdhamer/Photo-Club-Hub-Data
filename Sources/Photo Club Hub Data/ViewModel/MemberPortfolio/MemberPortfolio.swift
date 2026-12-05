@@ -34,6 +34,11 @@ extension MemberPortfolio { // expose computed properties (some related to handl
         NSPredicate(format: "organization_.status_ != %@", OrganizationStatus.rejected.rawValue)
     }
 
+    // The counterpart of `Organization.predicate(including:)` (Data#111): the portfolios of those organizations.
+    public static func organizationPredicate(including traits: Set<OrganizationTrait>) -> NSPredicate {
+        OrganizationTrait.predicate(including: traits, keyPathPrefix: "organization_.")
+    }
+
     public var membershipStartDate: Date? {
         get { return membershipStartDate_ }
         set { membershipStartDate_ = newValue }

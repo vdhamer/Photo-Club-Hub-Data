@@ -19,12 +19,14 @@ public struct OrganizationOptionalFields {
 
     var localizedRemarks: [JSON] // defaults to an empty array instead of to nil
 
-    // For these three, nil means leave the stored values unchanged.
-    // findCreateUpdate() has many other callers with default fields, and they must not erase an organization's logbook.
+    // For these four, nil means leave the stored values unchanged.
+    // findCreateUpdate() has many other callers with default fields, and they must not erase an organization's logbook
+    // or its template flag.
     // Only Level1JsonReader sets them, which is why they aren't in the public init.
     var logEntries: [LogEntryFields]? // in array order: the only order the entries have
     var badWebsites: [String]? // as written in the file, because parsing a URL can rewrite it (Data#63)
     var status: OrganizationStatus? // separate from logEntries, because a Level 2 log won't decide this (Data#92)
+    var isTemplate: Bool? // fictional sample organizations for data maintainers (Data#111)
 
     public init(organizationWebsite: URL? = nil,
                 level2URL: URL? = nil,
