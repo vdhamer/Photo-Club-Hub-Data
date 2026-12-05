@@ -91,8 +91,8 @@ extension Level2JsonReader {
         for key in ["logbook", "badWebsites"] where jsonOptionals[key].exists() {
             ifDebugFatalError("The Level 2 file of \(club.fullName) has a \(key). Only Level 1 currently supports this")
         }
-        // Unlike those two, this one stays Level 1 only: whether an organization is a made-up example is decided
-        // by the list maintainers, not by the club's own file (Data#111). A key copied in by mistake should show.
+        // Unlike those two, this one stays Level 1 only: whether an organization is a fictional example cannot
+        // be overruled by the club's own Level 2 file (Data#111). A key copied in by mistake should show.
         if jsonOptionals["isTemplate"].exists() {
             ifDebugFatalError("The Level 2 file of \(club.fullName) has an isTemplate. " +
                               "Only a Level 1 file can mark a template.")
