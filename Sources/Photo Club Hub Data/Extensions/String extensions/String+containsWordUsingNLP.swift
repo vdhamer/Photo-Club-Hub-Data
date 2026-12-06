@@ -10,6 +10,9 @@ import NaturalLanguage
 extension String {
 
     public func containsWordUsingNLP(targetWord: String) -> Bool {
+        // Every token is a substring of self, so if targetWord isn't a substring, no token can equal it.
+        // Returning early skips creating the NLTokenizer, which is relatively slow (vdhamer/Photo-Club-Hub#901).
+        guard contains(targetWord) else { return false }
         let tokenizer = NLTokenizer(unit: .word)
         tokenizer.string = self
         let range = self.startIndex..<self.endIndex

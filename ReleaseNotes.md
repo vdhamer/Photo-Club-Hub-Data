@@ -38,6 +38,11 @@ BEHAVIOR
 * __A Level 1 record may hold `"isTemplate": true` in its `optional` section.__
 It marks an imaginary organization that maintainers copy to start a file of their own. An absent key means false, so removing it clears the flag on the next load. Only Level 1 sets the flag; a Level 2 load leaves it alone. An `isTemplate` that isn't a JSON boolean, or one in a Level 2 file, stops a Debug build; a Release build reads the first as false and ignores the second. Because maintainers may start a file by copying `TemplateMin` or `TemplateMax`, the key should only appear in a file named `Template*.level1.json`. Elsewhere it stops a Debug build, and a Release build reads it as false, so a flag left in a copy can't hide real clubs. The daily `JSON in sync` workflow also fails on it, in either copy of the JSON file set (Data#111).
 
+PERFORMANCE
+
+* __`containsWordUsingNLP(targetWord:)` returns `false` without creating an `NLTokenizer` when the string doesn't contain the word at all.__
+Its result is unchanged. Most organization names don't contain their town, so `fullNameTown` and `fullNameLocalizedTown(for:)` now mostly skip the tokenizer, which took about four fifths of the time of the iOS Maps search filter (vdhamer/Photo-Club-Hub#901, Data#113).
+
 MODEL
 
 * __Model version `Photo_Club_Hub_3_11_0`: introduces a new Boolean `isTemplate` on `Organization`.__
@@ -48,6 +53,8 @@ TESTS
 * `OrganizationStatusTest` skips its check of the Dutch labels when the build has no compiled String Catalog, as on the GitHub runner.
 
 * `Level1TemplateTest` checks that `isTemplate` is read for clubs and museums, unchanged by a later Level 2 load, cleared when the key is removed, and stops a Debug build when it isn't a boolean or sits in a file not named `Template*`. `OrganizationTraitTest` checks all 16 sets of traits against every combination of status and `isTemplate`, for both predicates and for `count`. New fixtures: `TemplateFlagTest`, `TemplateFlagChangedTest`, `TemplateFlagBadTest` and `misplacedTemplateTest` (Level 1), and `templateClubTest` (Level 2).
+
+* `StringContainsWordUsingNLPTest` adds a club name without its town, and one where the town occurs only inside a longer word ("Waalre" in "Fotogroep Waalrestraat").
 
 ---------------------------------------------------------------------------
 

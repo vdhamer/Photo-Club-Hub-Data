@@ -34,4 +34,14 @@ import Testing
         #expect(isFound == false)
     }
 
+    @Test("Town absent from the club name") func townAbsent() {
+        let isFound = "Fotogroep de Gender".containsWordUsingNLP(targetWord: "Eindhoven")
+        #expect(isFound == false)
+    }
+
+    @Test("Town only inside a longer word") func townInsideLongerWord() {
+        let isFound = "Fotogroep Waalrestraat".containsWordUsingNLP(targetWord: "Waalre")
+        #expect(isFound == false)
+    }
+
 }
