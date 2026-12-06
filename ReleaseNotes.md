@@ -36,7 +36,7 @@ It counts the organizations of one type that have at least one of `traits`, so t
 BEHAVIOR
 
 * __A Level 1 record may hold `"isTemplate": true` in its `optional` section.__
-It marks an imaginary organization that maintainers copy to start a file of their own. An absent key means false, so removing it clears the flag on the next load. Only Level 1 sets the flag; a Level 2 load leaves it alone. An `isTemplate` that isn't a JSON boolean, or one in a Level 2 file, stops a Debug build; a release build reads the first as false and ignores the second. Because maintainers may start a file by copying `TemplateMin` or `TemplateMax`, the key should only appear in a file named `Template*.level1.json`. Elsewhere it stops a Debug build, and a release build reads it as false, so a flag left in a copy can't hide real clubs. The daily `JSON in sync` workflow also fails on it, in either copy of the JSON file set (Data#111).
+It marks an imaginary organization that maintainers copy to start a file of their own. An absent key means false, so removing it clears the flag on the next load. Only Level 1 sets the flag; a Level 2 load leaves it alone. An `isTemplate` that isn't a JSON boolean, or one in a Level 2 file, stops a Debug build; a Release build reads the first as false and ignores the second. Because maintainers may start a file by copying `TemplateMin` or `TemplateMax`, the key should only appear in a file named `Template*.level1.json`. Elsewhere it stops a Debug build, and a Release build reads it as false, so a flag left in a copy can't hide real clubs. The daily `JSON in sync` workflow also fails on it, in either copy of the JSON file set (Data#111).
 
 MODEL
 
@@ -110,7 +110,7 @@ BEHAVIOR
 A Level 1 log entry may hold `"status"` with one of the four values. The last entry that has it decides; without one, the organization is `active`, and an entry with `"active"` brings it back. Array order is still the only order. The booleans could not say whether a stop was confirmed, and had to serve for records that never were a club (Data#94). They are dropped rather than kept as aliases, because no released app read them: iOS 3.0.4 ignores the logbook, and iOS 3.0.5 is the first app that reads the key (Data#116).
 
 * __More bad data stops a Debug build.__
-A release build keeps the entry and ignores its status. New cases:
+A Release build keeps the entry and ignores its status. New cases:
   * A leftover `isFormerClub` or `isFormerMuseum`, so a stale record is noticed.
   * A `"status"` that isn't a string, such as `true`.
   * A `"status"` that isn't one of the four values.
@@ -181,7 +181,7 @@ Normalizing changes the identity (`fullName` + `town`) of the organizations abov
 `afd16.NL.clubs.level1.json` is now a valid name, whose `fileName` is `afd16.NL.clubs`, so files can be named after their folder path (Data#106). Includes and a custom root follow one rule: the name ends in `.level1.json` (any letter case), and what comes before it has no leading, trailing or doubled dot. Two things differ from before: text after `.json` (`clubsNL.level1.json.bak`) is now rejected, and a custom root URL that is not a Level 1 file name gets the `fileName` `customLevel1Root` instead of the part before its first dot. Released apps skip an include with a dotted name, so the data keeps undotted names until Data#108 (iOS 3.0.7).
 
 * __A Level 1 header may carry `minimumDataPackageVersion`.__
-When it is higher than `PhotoClubHubDataVersion.semver` (compared number by number), the file still loads. Every such request is logged. The highest version asked for in the pass, with the name of a file that asked for it, is kept in `LevelLoader.newerPackageRequest`, and each app decides what to tell its users (Photo-Club-Hub#899, Photo-Club-Hub-HTML#282). A value that is not a dotted number stops a Debug build and is ignored by a release build. Released apps ignore the field, so only apps built with Data 3.9.0 or later act on it (Data#107).
+When it is higher than `PhotoClubHubDataVersion.semver` (compared number by number), the file still loads. Every such request is logged. The highest version asked for in the pass, with the name of a file that asked for it, is kept in `LevelLoader.newerPackageRequest`, and each app decides what to tell its users (Photo-Club-Hub#899, Photo-Club-Hub-HTML#282). A value that is not a dotted number stops a Debug build and is ignored by a Release build. Released apps ignore the field, so only apps built with Data 3.9.0 or later act on it (Data#107).
 
 MODEL
 
@@ -367,7 +367,7 @@ BEHAVIOR
 Level 1 loads each include file in its own background context, and every club points at the same `club` row of `OrganizationType`. When that row did not exist yet, two contexts could both insert it, and Core Data threw on the relationship. Both apps were protected because they call `OrganizationType.initConstants` before loading, but `loadAllLevels` itself was not: `LevelLoaderTest`, which starts from an empty in-memory store, aborted once eleven club files loaded in parallel. `PersistenceController.init` now seeds the three rows on a private context before any view or loader runs, and on an existing store that only fetches. The apps' own calls become redundant once they resolve this version, and can be dropped then (Data#60).
 
 * __A Level 1 file without a bundled copy still loads from its online copy.__
-The loader looked for a bundled copy of each file before trying the online one, and gave up on the file when there was no bundled copy: skipped in release builds, a trap in debug builds. Because the Level 1 tree is read from live data, it can "Include" files newer than the app reading it, and on 19 Sept 2026 fourteen new `clubsNLxx` files did exactly that. All released versions of the app skipped them, and the debug build of the iOS app crashed on launch (with a console message). A missing bundled copy is now reported as an error only when the bundle is the sole source (`useOnlyInBundleFile`, as in the tests), where it really is a build mistake. Otherwise it is logged, and the online copy is used. Released apps keep the old behavior until their users update to the newer version (Data#62).
+The loader looked for a bundled copy of each file before trying the online one, and gave up on the file when there was no bundled copy: skipped in Release builds, a trap in Debug builds. Because the Level 1 tree is read from live data, it can "Include" files newer than the app reading it, and on 19 Sept 2026 fourteen new `clubsNLxx` files did exactly that. All released versions of the app skipped them, and the Debug build of the iOS app crashed on launch (with a console message). A missing bundled copy is now reported as an error only when the bundle is the sole source (`useOnlyInBundleFile`, as in the tests), where it really is a build mistake. Otherwise it is logged, and the online copy is used. Released apps keep the old behavior until their users update to the newer version (Data#62).
 
 DATA
 

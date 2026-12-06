@@ -108,7 +108,7 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
 - **The file loads anyway.** When `PhotoClubHubDataVersion.semver` is lower (compared number by number), the file still loads, since stale data beats having no data.
 - **The app decides what to show.** The Data package has no UI of its own, so each app decides how to warn its users or its maintainer. To detect the issue, the app reads the static property `LevelLoader.newerPackageRequest` after `loadAllLevels` has returned. It is `nil` when no file sets `minimumDataPackageVersion`, or when this build meets every version requirement. Otherwise it holds the name of a requesting file and the package version that file requested. The log records every request.
 - **The highest request is reported**, from the latest pass: the highest version any file asked for, so updating to it satisfies every file. When several files ask for that version, the one whose file name comes first alphabetically is named. The answer does not depend on the order in which the concurrently loading files happen to finish.
-- **A malformed value** (not a dotted number) stops a Debug build and is ignored by a release build.
+- **A malformed value** (not a dotted number) stops a Debug build and is ignored by a Release build.
 - **Older apps ignore the field**, as is customary for JSON data handling. So only apps built with Data 3.9.0 or later can act on it.
 - **First use case:** the old Level 1 tree stays in place, frozen, when the data moves into a folder tree (Data#106), and asks users of apps that still read it to update.
 
@@ -124,13 +124,13 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
 - **The logbook sets it.** The `logbook` is stored an array of `LogEntry` rows, and the last entry that has `"status"` sets `Organization.status`. The array order (rather than `date`) decides. Without such an entry the organization is `active`, and an entry with `"active"` brings it back.
 - **Only Level 1 can set it** (Data#92), so a club's own Level 2 file, which nobody may be maintaining any more, can't overrule it.
 - **Apps can filter it themselves** by adding a predicate to their own fetches: `Organization.activePredicate` for what they show by default, `Organization.inScopePredicate` (everything except `rejected`) when the user asks to see inactive organizations too, and the same pair for portfolios, `MemberPortfolio.activeOrganizationPredicate` and `MemberPortfolio.inScopeOrganizationPredicate`.
-- **Bad values stop a Debug build:** a value that isn't one of the four, a value that isn't a string, and the keys `isFormerClub` or `isFormerMuseum` that `"status"` replaced in Data 3.10.0. A release build keeps the entry and ignores its status.
+- **Bad values stop a Debug build:** a value that isn't one of the four, a value that isn't a string, and the keys `isFormerClub` or `isFormerMuseum` that `"status"` replaced in Data 3.10.0. A Release build keeps the entry and ignores its status.
 
 **A Level 1 file can block bad websites** by listing them in `badWebsites`. The list is stored as written, and a `website` that matches one of them (compared with `URL.canonicalString`) is never stored, whichever file supplies it.
 
 ### Bad data
 
-**Bad data in a file stops a Debug build and is tolerated by a release build.**
+**Bad data in a file stops a Debug build and is tolerated by a Release build.**
 
 - **That suits the files this project maintains**, where whoever hits the stop can fix the file.
 - **Not every file is one of those.** A Level 1 Include is fetched from the URL it is written with, so part of an Include tree, or all of it under a user-supplied root (Photo-Club-Hub#829), can live on someone else's server. A Debug build then stops on data nobody here can fix. Level 0 and Level 2 files are still always read from this project's repository.
@@ -141,7 +141,7 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
   - a flag that isn't a JSON boolean
   - an unusable `badWebsites`
   - a `logbook` or `badWebsites` in a Level 2 file
-- **Dates must be real calendar days.** Every date in every level goes through `String.extractDate()`, which accepts only a real calendar day written as `YYYY-MM-DD`. `""`, which is what a missing key reads as, means "no date". A release build keeps a log entry even when its date is unusable, because the entry may hold the flag.
+- **Dates must be real calendar days.** Every date in every level goes through `String.extractDate()`, which accepts only a real calendar day written as `YYYY-MM-DD`. `""`, which is what a missing key reads as, means "no date". A Release build keeps a log entry even when its date is unusable, because the entry may hold the flag.
 
 ## Core Data model
 
