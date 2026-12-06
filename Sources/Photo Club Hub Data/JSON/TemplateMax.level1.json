@@ -18,6 +18,7 @@
                 "longitude": 4.47972
             },
             "optional": {
+                "isTemplate": true,
                 "website": "https://www.TemplateMax.nl",
                 "badWebsites": [ "https://www.old-hijacked-TemplateMax.nl", "https://www.TemplateMax-for-sale.nl" ],
                 "wikipedia": "https://en.wikipedia.org/wiki/Rotterdam_City_Hall",
@@ -79,11 +80,12 @@
                 "longitude": -93.05102
             },
             "optional": {
+                "isTemplate": true,
                 "website": "https://www.template-stopped.example.org",
                 "remark": [
                     {
                         "language": "EN",
-                        "value": "A hypothetical club that shows how to record that a club has stopped."
+                        "value": "An imaginary club that shows how to record that a club has stopped."
                     },
                     {
                         "language": "NL",
@@ -126,12 +128,13 @@
                 "longitude": -93.05502
             },
             "optional": {
+                "isTemplate": true,
                 "website": "https://www.template-gallery.example.org",
                 "wikipedia": "https://en.wikipedia.org/wiki/Gibsland,_Louisiana",
                 "remark": [
                     {
                         "language": "EN",
-                        "value": "A hypothetical photo gallery that shows how to record a museum or gallery."
+                        "value": "An imaginary photo gallery that shows how to record a museum or gallery."
                     },
                     {
                         "language": "NL",
@@ -152,19 +155,20 @@
                 "longitude": -93.05502
             },
             "optional": {
+                "isTemplate": true,
                 "website": "https://www.template-museum.example.org",
                 "badWebsites": [ "https://www.old-template-museum.example.org" ],
                 "remark": [
                     {
                         "language": "EN",
-                        "value": "A hypothetical museum that shows how to record that a museum has closed."
+                        "value": "An imaginary museum that shows how to record that a museum has closed."
                     }
                 ],
                 "logbook": [
                     {
                         "date": "2026-10-29",
                         "author": "list maintainer",
-                        "text": "Example only: this hypothetical museum has closed.",
+                        "text": "Example only: this imaginary museum has closed.",
                         "status": "inactive"
                     }
                 ]

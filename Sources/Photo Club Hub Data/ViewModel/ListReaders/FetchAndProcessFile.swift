@@ -162,7 +162,7 @@ struct FetchAndProcessFile {
         // newer than the last build. Those must still load from the online copy, so this only gets logged (Data#62).
         // Data from outside this project has no embedded counterpart by definition, so there it is not checked.
         // This relies on `LevelLoaderTest`, which loads every production level from the bundle alone: a file left
-        // out of Package.swift therefore still fails CI, at every level, not only when someone runs a debug build.
+        // out of Package.swift therefore still fails CI, at every level, not only when someone runs a Debug build.
         // Keep that test reading production files bundle-only, or this stops being caught before a release.
         if fileFetchOptions.allowBundleFallback && fileInBundleURL == nil {
             if fileFetchOptions.useOnlyInBundleFile {

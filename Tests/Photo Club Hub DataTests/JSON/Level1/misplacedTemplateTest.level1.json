@@ -1,0 +1,19 @@
+{
+    "level1Header": {
+        "level1URL": "https://raw.githubusercontent.com/vdhamer/Photo-Club-Hub/refs/heads/main/JSON/misplacedTemplateTest.level1.json",
+        "level1URLIncludes": [ ],
+        "maintainerEmail": "vdhamer@msn.com"
+    },
+
+    "clubs": [
+
+        {
+            "idPlus": { "town": "Logtown", "fullName": "Copied Template Club", "nickName": "copiedTemplateClub" },
+            "coordinates": { "latitude": 52.6, "longitude": 6.6 },
+            "optional": {
+                "isTemplate": true
+            }
+        }
+
+    ]
+}

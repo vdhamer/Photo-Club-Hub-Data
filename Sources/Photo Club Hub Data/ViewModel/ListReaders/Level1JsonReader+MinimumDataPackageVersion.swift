@@ -64,7 +64,7 @@ extension Level1JsonReader {
     /// app is decided once the pass is over, by `NewerPackageRequest.pickHighest(of:)`.
     ///
     /// A value that is not a version, such as "three" or an unquoted 3.11, is a mistake in the file rather than a
-    /// request: it stops a Debug build and is ignored by a release build, like other malformed Level 1 fields.
+    /// request: it stops a Debug build and is ignored by a Release build, like other malformed Level 1 fields.
     @Sendable static func checkMinimumDataPackageVersion(in jsonRoot: JSON, // full JSON content
                                                          fileName: String, // where it came from
                                                          history: Level1History) { // where to store conclusion

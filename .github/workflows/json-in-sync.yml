@@ -110,3 +110,69 @@ jobs:
             echo "All ${shared} shared JSON files are identical."
           fi
           exit "${status}"
+
+  istemplate-only-in-template-files:
+    name: isTemplate only in Template*.level1.json
+    # Maintainers may create an initial Level 1 file by copying TemplateMin or TemplateMax.
+    # Those carry "isTemplate": true, because they are also loaded as live data.
+    # That key should only appear in a file named Template*.level1.json (Data#111). Elsewhere the reader ignores it, so
+    # a copied flag can't hide a real club, but this check keeps stray "isTemplate": true lines out of the real files.
+    # This checks where the key appears, not which organizations are templates: the key stays the only thing that
+    # makes one a template.
+    # Level 2 files never carry it; the reader also stops a Debug build on one.
+    #
+    # istemplate-only-in-template-files is an independent job rather than a step of the comparison above,
+    # so that a failure of one doesn't hide the other.
+    # Both copies are checked: the live one, including files that exist only there, and this Data package's.
+    if: github.repository == 'vdhamer/Photo-Club-Hub-Data'
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IOS_REPO: vdhamer/Photo-Club-Hub
+      IOS_DIR: JSON
+      PKG_DIR: Sources/Photo Club Hub Data/JSON
+
+    steps:
+      - name: Check out this package
+        uses: actions/checkout@v5
+
+      - name: Fetch every live JSON file
+        run: |
+          set -euo pipefail
+          mkdir live
+          gh api "repos/${IOS_REPO}/contents/${IOS_DIR}" --jq '.[] | select(.type=="file") | .name' \
+            | grep '\.json$' > live.txt || true
+          test -s live.txt ||
+            { echo "::error::No JSON files found in ${IOS_REPO}/${IOS_DIR}: a path is wrong, not the data."; exit 1; }
+          while IFS= read -r name; do
+            url="https://raw.githubusercontent.com/${IOS_REPO}/main/${IOS_DIR}/${name}"
+            curl -fsSL --retry 3 --retry-delay 5 -H 'Cache-Control: no-cache' "$url" -o "live/${name}" ||
+              { echo "::error::Could not fetch ${url}"; exit 1; }
+          done < live.txt
+
+      - name: Check where isTemplate appears
+        run: |
+          set -euo pipefail
+          grep -l '"isTemplate"' live/*.json "${PKG_DIR}"/*.json > found.txt || true
+
+          # A pass has to mean the key was searched for and found where it belongs, not that the search
+          # matched nothing. The six template organizations are flagged in the TemplateMin, TemplateMax and
+          # TemplateOutlaws files, so both copies must show the key in at least one Template file.
+          for copy in live "${PKG_DIR}"; do
+            grep -q "^${copy}/Template[^/]*\.level1\.json$" found.txt ||
+              { echo "::error::No Template*.level1.json file in ${copy} has isTemplate: the search is broken."
+                exit 1; }
+          done
+
+          status=0
+          while IFS= read -r path; do
+            echo "::error::$(basename "${path}") has isTemplate, but only a Template*.level1.json file may. \
+          Was a template copied without removing its \"isTemplate\": true lines? (${path})"
+            status=1
+          done < <(grep -v '/Template[^/]*\.level1\.json$' found.txt || true)
+
+          if [ "${status}" -eq 0 ]; then
+            echo "isTemplate appears only in Template*.level1.json files: $(wc -l < found.txt) files in both copies."
+          fi
+          exit "${status}"

@@ -17,11 +17,12 @@
                 "longitude": -93.05302
             },
             "optional": {
+                "isTemplate": true,
                 "level2URL": "https://raw.githubusercontent.com/vdhamer/Photo-Club-Hub/refs/heads/main/JSON/TemplateOutlaws.level2.json",
                 "remark": [
                     {
                         "language": "EN",
-                        "value": "A hypothetical gang that was submitted as a photo club. Shows how to record an organization that is not a photo club."
+                        "value": "An imaginary gang that was submitted as a photo club. Shows how to record an organization that is not a photo club."
                     },
                     {
                         "language": "NL",

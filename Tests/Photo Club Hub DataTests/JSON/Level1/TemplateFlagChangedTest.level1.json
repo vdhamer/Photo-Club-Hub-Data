@@ -1,0 +1,17 @@
+{
+    "level1Header": {
+        "level1URL": "https://raw.githubusercontent.com/vdhamer/Photo-Club-Hub/refs/heads/main/JSON/TemplateFlagChangedTest.level1.json",
+        "level1URLIncludes": [ ],
+        "maintainerEmail": "vdhamer@msn.com"
+    },
+
+    "clubs": [
+
+        {
+            "idPlus": { "town": "Logtown", "fullName": "Template Club", "nickName": "templateClubTest" },
+            "coordinates": { "latitude": 52.1, "longitude": 6.1 },
+            "optional": { }
+        }
+
+    ]
+}

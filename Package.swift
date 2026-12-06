@@ -124,6 +124,9 @@ let package = Package(
                 .copy("JSON/Level1/IncludeChildTest.level1.json"),
                 .copy("JSON/Level1/IncludeDottedParentTest.level1.json"),
                 .copy("JSON/Level1/IncludeParentTest.level1.json"),
+                .copy("JSON/Level1/TemplateFlagBadTest.level1.json"),
+                .copy("JSON/Level1/TemplateFlagChangedTest.level1.json"),
+                .copy("JSON/Level1/TemplateFlagTest.level1.json"),
                 .copy("JSON/Level1/afd99.XX.clubsTest.level1.json"),
                 .copy("JSON/Level1/clubTemplatesTest.level1.json"),
                 .copy("JSON/Level1/garbageTest.level1.json"),
@@ -134,6 +137,7 @@ let package = Package(
                 .copy("JSON/Level1/minimumVersionHighTest.level1.json"),
                 .copy("JSON/Level1/minimumVersionLowTest.level1.json"),
                 .copy("JSON/Level1/minimumVersionParentTest.level1.json"),
+                .copy("JSON/Level1/misplacedTemplateTest.level1.json"),
                 .copy("JSON/Level1/museumsTest.level1.json"),
                 .copy("JSON/Level1/recursionATest.level1.json"),
                 .copy("JSON/Level1/recursionBTest.level1.json"),
@@ -144,7 +148,8 @@ let package = Package(
                 .copy("JSON/Level2/fgWaalreTest.level2.json"),
                 .copy("JSON/Level2/garbageTest.level2.json"),
                 .copy("JSON/Level2/logbookKeysTest.level2.json"),
-                .copy("JSON/Level2/missingIdPlusTest.level2.json")
+                .copy("JSON/Level2/missingIdPlusTest.level2.json"),
+                .copy("JSON/Level2/templateClubTest.level2.json")
             ]
         ),
         .plugin(
