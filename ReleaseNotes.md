@@ -7,6 +7,20 @@ TO-DO
 
 ---------------------------------------------------------------------------
 
+### 3.11.1 (GitHub commit ???????) ??-12-2026
+
+BEHAVIOR
+
+* __Reloading unchanged Level 1 data no longer saves every organization without a `maintainerEmail`.__
+A Level 1 record without the key passes `""`, which is stored as `nil`. `Organization.update` compared that `""` with the stored `nil`, assigned it again, and so saved the organization without changing any value. That is nearly every organization: in the HTML app, a reload of the live JSON saved 708 of 710 organizations, and 9 with a first version of this fix, which still let Level 1 clear an address that only Level 2 supplies. Each save is merged into the iOS app's `viewContext`, where an unlocked map then redoes all its markers (vdhamer/Photo-Club-Hub#906). An empty `maintainerEmail` is now treated like a missing one: it leaves a stored address alone. A club whose address is only in its Level 2 file therefore no longer has it cleared by Level 1 and restored by Level 2 on every load. Removing a stored address takes a data reset until Data#32. Two tests in `OrganizationFindCreateUpdateTest` count the saves: a reload without an address saves nothing, and `""` leaves a stored address alone (Data#123).
+
+MODEL
+
+* __Model version `Photo_Club_Hub_3_11_1`, identical to `3_11_0`.__
+Only the version number moves, so stores migrate without a data reset.
+
+---------------------------------------------------------------------------
+
 ### 3.11.0 (GitHub commit 9bd5aa5) 06-12-2026
 
 DATA

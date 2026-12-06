@@ -11,6 +11,7 @@
 import Testing // for macros like `expect`
 @testable import Photo_Club_Hub_Data
 import CoreData // for NSManagedObjectContext
+import os // for OSAllocatedUnfairLock
 
 @MainActor @Suite("Tests Organization.findCreateUpdate & Organization.find") struct OrganizationFindCreateUpdateTests {
 
@@ -34,6 +35,20 @@ import CoreData // for NSManagedObjectContext
         let fetchRequest: NSFetchRequest<Organization> = Organization.fetchRequest()
         fetchRequest.predicate = predicate
         return ((try? viewContext.fetch(fetchRequest)) ?? []).count
+    }
+
+    // Counts the number of times that viewContext was saved while `body` runs.
+    // A save with nothing changed is what Data#123 is about, and it
+    // can't be seen in changedValues(), which is empty both before and after such a save.
+    private func savesOfViewContext(during body: () -> Void) -> Int {
+        let saves: OSAllocatedUnfairLock<Int> = OSAllocatedUnfairLock(initialState: 0)
+        let observer = NotificationCenter.default.addObserver(forName: .NSManagedObjectContextDidSave,
+                                                             object: viewContext, queue: nil) { _ in
+            saves.withLock { $0 += 1 } // atomically increment counter
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        body()
+        return saves.withLock { $0 }
     }
 
     // MARK: - idempotency
@@ -149,6 +164,40 @@ import CoreData // for NSManagedObjectContext
         let org2 = Organization.findCreateUpdate(context: viewContext, organizationTypeEnum: .club, idPlus: idPlus)
         #expect(org2 === org1) // same object
         #expect(org2.maintainerEmail == email) // unchanged by the nil call
+    }
+
+    // Level 1 passes "" for a missing maintainerEmail, but the persistent store holds that as nil.
+    // Reloading the same record must not save the organization again:
+    // each save is merged into the iOS app's viewContext (Data#123).
+    @Test("reloading an organization without a maintainerEmail doesn't trigger a save") func emptyMaintainerEmailIsNoChange() {
+        let noEmail = OrganizationOptionalFields(maintainerEmail: "")
+        let org1 = Organization.findCreateUpdate(context: viewContext, organizationTypeEnum: .club, idPlus: idPlus,
+                                                 optionalFields: noEmail)
+
+        let saves = savesOfViewContext {
+            let org2 = Organization.findCreateUpdate(context: viewContext, organizationTypeEnum: .club,
+                                                     idPlus: idPlus, optionalFields: noEmail)
+            #expect(org2 === org1) // same object
+        }
+        #expect(saves == 0) // this is the bug we found in Level1Loader
+        #expect(org1.maintainerEmail == nil)
+    }
+
+    // Like nil, "" means the file has no opinion, so a stored address stays.
+    @Test("an empty maintainerEmail leaves a stored one alone") func emptyMaintainerEmailKeepsStored() {
+        let email = "test@example.com"
+        let org1 = Organization.findCreateUpdate(
+            context: viewContext,
+            organizationTypeEnum: .club,
+            idPlus: idPlus,
+            optionalFields: OrganizationOptionalFields(maintainerEmail: email))
+
+        let saves = savesOfViewContext {
+            _ = Organization.findCreateUpdate(context: viewContext, organizationTypeEnum: .club, idPlus: idPlus,
+                                              optionalFields: OrganizationOptionalFields(maintainerEmail: ""))
+        }
+        #expect(saves == 0)
+        #expect(org1.maintainerEmail == email)
     }
 
     // MARK: - throwing find(...) lookups
