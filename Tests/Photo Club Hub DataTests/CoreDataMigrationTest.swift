@@ -16,7 +16,9 @@ import CoreData // for NSPersistentStoreCoordinator
 @MainActor @Suite("Migrates stores from released model versions to the current one") struct CoreDataMigrationTests {
 
     @Test("A store from an older model opens with the current model, and keeps its data",
-          arguments: ["Photo_Club_Hub_3_9_0", // used by the HTML app and iOS 3.0.5 development builds (Data 3.9.0)
+          arguments: ["Photo_Club_Hub_3_11_0", // used by iOS 3.0.6 (Data 3.11.0)
+                      "Photo_Club_Hub_3_10_0", // used by iOS 3.0.5 (Data 3.10.0 and 3.10.1)
+                      "Photo_Club_Hub_3_9_0", // used by the HTML app and iOS 3.0.5 development builds (Data 3.9.0)
                       "Photo_Club_Hub_3_8_0", // used by app builds that resolve Data 3.8.0
                       "Photo_Club_Hub_3_7_0", // used by iOS 3.0.3 and 3.0.4 (Data 3.7.0 to 3.7.2)
                       "Photo_Club_Hub_3_5_0"]) // used by iOS 3.0.2 (Data 3.5.0)
@@ -44,15 +46,21 @@ import CoreData // for NSPersistentStoreCoordinator
         // status_ is new in 3_10_0 (Data#116). The type changed from Bool, so a stored isFormerOrganization isn't
         // carried over: every organization is active until the next Level 1 load sets its status. The old store
         // has the club as former wherever the old model can say so, so this also shows that the old value is dropped.
-        #expect(club.status_ == "active")
-        // A log entry from 3_8_0 or 3_9_0 keeps its row and text, and loses its isFormerOrganization_.
-        let oldModelHasLog: Bool = ["Photo_Club_Hub_3_8_0", "Photo_Club_Hub_3_9_0"].contains(oldVersion)
+        // A store from 3_10_0 on already has a status, and keeps it.
+        let oldModelHasStatus: Bool = ["Photo_Club_Hub_3_10_0", "Photo_Club_Hub_3_11_0"].contains(oldVersion)
+        #expect(club.status_ == (oldModelHasStatus ? "inactive" : "active"))
+        // A log entry from 3_8_0 on keeps its row and text. One from 3_8_0 or 3_9_0 loses its isFormerOrganization_;
+        // one from 3_10_0 on keeps its status.
+        let oldModelHasLog: Bool = oldModelHasStatus
+            || ["Photo_Club_Hub_3_8_0", "Photo_Club_Hub_3_9_0"].contains(oldVersion)
         #expect(club.logEntries.map(\.text) == (oldModelHasLog ? ["Written before the migration."] : []))
-        #expect(club.logEntries.allSatisfy { $0.status_ == nil })
+        #expect(club.logEntries.allSatisfy { $0.status_ == (oldModelHasStatus ? "inactive" : nil) })
+
+        // isTemplate is new in 3_11_0 (Data#111): false after the migration, unless the store already had it.
+        #expect(club.isTemplate == (oldVersion == "Photo_Club_Hub_3_11_0"))
 
         // The attributes that the old model lacked, with their defaults.
         #expect(club.badWebsites_ == nil)
-        #expect(club.isTemplate == false) // new in 3_11_0 (Data#111)
         let expertises: [Expertise] = try context.fetch(Expertise.fetchRequest())
         #expect(expertises.map(\.id_) == ["migratedExpertise"])
         #expect(expertises.first?.obsolete == false)
@@ -99,11 +107,18 @@ import CoreData // for NSPersistentStoreCoordinator
         club.setValue("migratedClub", forKey: "nickName_")
         setFirstAttribute(of: club, from: ["removeOrganization", "obsolete"], to: true) // renamed in 3_9_0
         setFirstAttribute(of: club, from: ["isFormerOrganization"], to: true) // 3_8_0 and 3_9_0 only
-        if model.entitiesByName["LogEntry"]?.attributesByName["isFormerOrganization_"] != nil { // 3_8_0 and 3_9_0
+        setFirstAttribute(of: club, from: ["isTemplate"], to: true) // from 3_11_0
+        if club.entity.attributesByName["status_"] != nil { // from 3_10_0: a value other than the default
+            club.setValue("inactive", forKey: "status_")
+        }
+        if model.entitiesByName["LogEntry"] != nil { // from 3_8_0
             let logEntry = NSEntityDescription.insertNewObject(forEntityName: "LogEntry", into: context)
             logEntry.setValue(club, forKey: "organization_")
             logEntry.setValue("Written before the migration.", forKey: "text_")
-            logEntry.setValue(true, forKey: "isFormerOrganization_")
+            setFirstAttribute(of: logEntry, from: ["isFormerOrganization_"], to: true) // 3_8_0 and 3_9_0 only
+            if logEntry.entity.attributesByName["status_"] != nil { // from 3_10_0
+                logEntry.setValue("inactive", forKey: "status_")
+            }
         }
         let membership = NSEntityDescription.insertNewObject(forEntityName: "MemberPortfolio", into: context)
         membership.setValue(club, forKey: "organization_")
