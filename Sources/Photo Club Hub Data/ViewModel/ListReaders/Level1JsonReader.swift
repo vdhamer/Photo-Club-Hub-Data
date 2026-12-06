@@ -170,7 +170,8 @@ class Level1JsonReader {
             for jsonOrganization in jsonOrganizationsOfOneType {
                 processOrganization(bgContext: bgContext,
                                          organizationTypeEnum: organizationTypeEnum,
-                                         jsonOrganization: jsonOrganization)
+                                         jsonOrganization: jsonOrganization,
+                                         fileName: fileName)
             }
 
         } // end of loop that scans organizationTypeEnumsToLoad
@@ -197,9 +198,11 @@ class Level1JsonReader {
     ///    - bgContext: The managed object context used for Core Data operations.
     ///    - organizationTypeEnum: The type of organization being processed (e.g., Club or Museum).
     ///    - jsonOrganization: The JSON object containing the data for the Organization to process.
+    ///    - fileName: The Level 1 file holding it, without `.level1.json`, which decides whether it may be a template.
     @Sendable static private func processOrganization(bgContext: NSManagedObjectContext,
                                                       organizationTypeEnum: OrganizationTypeEnum,
-                                                      jsonOrganization: JSON) {
+                                                      jsonOrganization: JSON,
+                                                      fileName: String) {
         let idPlus = OrganizationIdPlus(fullName: jsonOrganization["idPlus"]["fullName"].stringValue,
                                         town: jsonOrganization["idPlus"]["town"].stringValue,
                                         nickname: jsonOrganization["idPlus"]["nickName"].stringValue)
@@ -236,7 +239,8 @@ class Level1JsonReader {
         let decidingEntry: LogEntryFields? = logEntries.last { $0.status != nil }
         let statusDefault: OrganizationStatus = .active
         optionalFields.status = decidingEntry?.status ?? statusDefault
-        optionalFields.isTemplate = isTemplate(jsonOptionals: jsonOrganizationOptionals, fullName: idPlus.fullName)
+        optionalFields.isTemplate = isTemplate(jsonOptionals: jsonOrganizationOptionals, fullName: idPlus.fullName,
+                                               fileName: fileName)
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: organizationTypeEnum,
                                           idPlus: idPlus,
@@ -244,11 +248,25 @@ class Level1JsonReader {
                                           optionalFields: optionalFields)
     }
 
-    /// Reads the optional `"isTemplate"` key of a Level 1 record (Data#111). Absent means false.
-    /// A value that isn't a JSON boolean stops a Debug build, and a release build reads it as false.
-    private static func isTemplate(jsonOptionals: JSON, fullName: String) -> Bool {
+    // MARK: - Level 1's isTemplate support
+
+    /// Reads the optional `"isTemplate"` key of a Level 1 record (Data#111). Absent defaults to false.
+    ///
+    /// A value that isn't a JSON boolean stops a Debug build, while a Release build will read it as false.
+    ///
+    /// When "isTemplate" is found in a file whose name doesn't start with "Template" it is considered a user  error.
+    /// Maintainers may create a Level 1 file by copying
+    /// TemplateMin or TemplateMax, and a flag left in that copy would silently hide their real clubs.
+    /// A Release build therefore ignores "isTemplate". A Debug build fetches the same live files as a Release build, so
+    /// it only notices once the file is live, but sooner than the daily `JSON in sync` check does.
+    private static func isTemplate(jsonOptionals: JSON, fullName: String, fileName: String) -> Bool {
         let key = "isTemplate"
         guard jsonOptionals[key].exists() else { return false }
+        guard fileName.hasPrefix("Template") else {
+            ifDebugFatalError("\(fullName) has \(key) in \(fileName).level1.json, " +
+                              "but only a Template*.level1.json file is allowd to contain that. Was a template copied?")
+            return false
+        }
         // `.bool` is nil for anything but a JSON boolean, such as "true" or 1.
         guard let isTemplate: Bool = jsonOptionals[key].bool else {
             ifDebugFatalError("\(fullName) has a value for \(key) that isn't a JSON boolean")
