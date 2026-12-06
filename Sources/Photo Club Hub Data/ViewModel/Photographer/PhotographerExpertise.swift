@@ -194,6 +194,29 @@ extension PhotographerExpertise {
         return photographerExpertiseCount
     }
 
+    /// Returns a request for the PhotographerExpertise records of one expertise, limited to the photographers
+    /// that the apps actually show.
+    ///
+    /// The apps hide a photographer whose only memberships are in rejected clubs, so such a photographer is also left
+    /// out when counting how many photographers have this expertise. A photographer who is also a member of a club
+    /// that isn't rejected is shown, and is therefore included. "In scope" means the same here as in
+    /// `Organization.inScopePredicate`: any club status except rejected.
+    ///
+    /// The function returns a request rather than the records it finds. An app can then use the same request
+    /// both to fetch the photographers for a list and to count them with `count(for:)`, so the count always matches
+    /// the list (HTML#279, #912).
+    public static func inScopeFetchRequest(expertiseID: String) -> NSFetchRequest<PhotographerExpertise> {
+        // Expertise IDs are stored in canonical case, so a caller passing "architecture" still finds "Architecture".
+        let storedExpertiseID = expertiseID.canonicalCase
+
+        let request: NSFetchRequest<PhotographerExpertise> = PhotographerExpertise.fetchRequest()
+        // ANY: one membership of a club that isn't rejected is enough, whatever the photographer's other clubs are.
+        request.predicate = NSPredicate(
+            format: "expertise_.id_ = %@ AND ANY photographer_.memberships_.organization_.status_ != %@",
+            argumentArray: [storedExpertiseID, OrganizationStatus.rejected.rawValue])
+        return request
+    }
+
     // count total number of PhotographerExpertise objects/records
     // there are ways to count without fetching all records, but this func is only used for testing
     public static func count(context: NSManagedObjectContext) -> Int {

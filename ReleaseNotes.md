@@ -33,6 +33,9 @@ An app passes the set of traits corresponding to its switch settings. A given or
 * __`Organization.count(context:organizationTypeE:including:)` replaces `count(context:organizationTypeE:)`.__
 It counts the organizations of one type that have at least one of `traits`, so that an on-screen count matches the list the switches show. The switch for the type itself doesn't apply: the iOS README says how many clubs there are, even when clubs are switched off. There is no default for `traits`, because which traits an app shows at first is up to the app. Requiring the argument is officially a MAJOR update, but the only consumers are the two apps: the iOS app changes its one caller, `ReadmeSectionOnFeaturesAndTips.swift`, in the commit that resolves this release (vdhamer/Photo-Club-Hub#900), and the HTML app doesn't call it. So it is treated as MINOR here.
 
+* __New `PhotographerExpertise.inScopeFetchRequest(expertiseID:)`, moved here from the HTML app.__
+It fetches the links of an expertise to the photographers with at least one membership of a club that isn't rejected, so a count made with it (`count(for:)`) matches the photographers an app lists. The HTML app has used it since HTML#279 and deletes its own copy in the commit that resolves this release, because with both copies the call is ambiguous and doesn't compile. The iOS People tab footnote switches to it in vdhamer/Photo-Club-Hub#912. Unlike the HTML copy, it puts the ID in canonical case, as `count(context:expertiseID:)` does (Data#124).
+
 BEHAVIOR
 
 * __A Level 1 record may hold `"isTemplate": true` in its `optional` section.__
@@ -55,6 +58,8 @@ TESTS
 * `Level1TemplateTest` checks that `isTemplate` is read for clubs and museums, unchanged by a later Level 2 load, cleared when the key is removed, and stops a Debug build when it isn't a boolean or sits in a file not named `Template*`. `OrganizationTraitTest` checks all 16 sets of traits against every combination of status and `isTemplate`, for both predicates and for `count`. New fixtures: `TemplateFlagTest`, `TemplateFlagChangedTest`, `TemplateFlagBadTest` and `misplacedTemplateTest` (Level 1), and `templateClubTest` (Level 2).
 
 * `StringContainsWordUsingNLPTest` adds a club name without its town, and one where the town occurs only inside a longer word ("Waalre" in "Fotogroep Waalrestraat").
+
+* `PhotographerExpertiseTest` checks `inScopeFetchRequest` for a member of a club of each status, for a member of both a rejected and an active club, and for an ID given in another case. It also checks that `count(for:)` agrees with a fetch.
 
 ---------------------------------------------------------------------------
 

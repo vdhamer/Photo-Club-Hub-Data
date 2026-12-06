@@ -22,6 +22,7 @@ import CoreData // for NSManagedObjectContext
         testPersistenceController = PersistenceController(inMemory: true)
         context = testPersistenceController.container.viewContext
         context.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
+        OrganizationType.initConstants(context: context) // e.g. club
 
         let personName = PersonName(givenName: "John", infixName: "", familyName: "UnitTestDummy")
         let optionalFields = PhotographerOptionalFields()
@@ -74,6 +75,57 @@ import CoreData // for NSManagedObjectContext
         #expect(PhotographerExpertise.count(context: context,
                                             expertiseID: expertiseID,
 					    photographer: photographer) == 1)
+    }
+
+    // MARK: - inScopeFetchRequest
+
+    /// Creates a photographer tagged with `expertiseID` who is a member of one club per status in `clubStatuses`.
+    /// Each club is named after its status, so photographers given the same status share a club.
+    private func taggedMember(familyName: String, expertiseID: String = "Architecture",
+                              clubStatuses: [OrganizationStatus]) {
+        let photographer = Photographer.findCreateUpdate(context: context,
+                                                         personName: PersonName(givenName: "Jan", infixName: "",
+                                                                                familyName: familyName),
+                                                         optionalFields: PhotographerOptionalFields())
+        let expertise = Expertise.findCreateUpdateTemporary(context: context, id: expertiseID, names: [], usages: [])
+        _ = PhotographerExpertise.findCreateUpdate(context: context, photographer: photographer, expertise: expertise)
+        for status in clubStatuses {
+            let club = Organization.findCreateUpdate(context: context, organizationTypeEnum: .club,
+                                                     idPlus: OrganizationIdPlus(fullName: status.rawValue,
+                                                                                town: "Scopetown",
+                                                                                nickname: status.rawValue))
+            club.status_ = status.rawValue // set directly: the public OrganizationOptionalFields has no status
+            _ = MemberPortfolio.findCreateUpdate(bgContext: context, organization: club, photographer: photographer)
+        }
+    }
+
+    /// The family names of the photographers whose links `inScopeFetchRequest(expertiseID:)` fetches.
+    private func inScopeNames(expertiseID: String = "Architecture") throws -> Set<String> {
+        try context.save()
+        let links = try context.fetch(PhotographerExpertise.inScopeFetchRequest(expertiseID: expertiseID))
+        return Set(links.map(\.photographer.familyName))
+    }
+
+    @Test("A member of one club is listed unless that club is rejected", arguments: OrganizationStatus.allCases)
+    func inScopeSingleClub(status: OrganizationStatus) throws {
+        taggedMember(familyName: "Member", clubStatuses: [status])
+        #expect(try inScopeNames() == (status == .rejected ? [] : ["Member"]))
+    }
+
+    // The ANY in the predicate: one club in scope is enough, however many rejected clubs there are.
+    @Test("A member of a rejected club and an active club is listed, a member of only the rejected club is not")
+    func inScopeAnyMembership() throws {
+        taggedMember(familyName: "Both", clubStatuses: [.rejected, .active])
+        taggedMember(familyName: "RejectedOnly", clubStatuses: [.rejected])
+        #expect(try inScopeNames() == ["Both"])
+    }
+
+    @Test("Only links to the requested expertise match, in any case of its ID, and count(for:) agrees with fetch")
+    func inScopeExpertiseID() throws {
+        taggedMember(familyName: "Architect", clubStatuses: [.active])
+        taggedMember(familyName: "Portraitist", expertiseID: "Portrait", clubStatuses: [.active])
+        #expect(try inScopeNames(expertiseID: "aRCHITECTURE") == ["Architect"])
+        #expect(try context.count(for: PhotographerExpertise.inScopeFetchRequest(expertiseID: "architecture")) == 1)
     }
 
 }
