@@ -21,7 +21,7 @@ public enum OrganizationTrait: CaseIterable, Sendable {
     /// Stopped or probably stopped: `OrganizationStatus.inactive` or `.possiblyInactive`.
     case inactive
 
-    /// For fictional sample for maintainers, flagged with `isTemplate` in Level 1.
+    /// Imaginary sample organizations for maintainers, flagged with `isTemplate` in Level 1.
     case template
 
     /// Out of scope (`OrganizationStatus.rejected`), such as an art circle listed only so the club-list generator
