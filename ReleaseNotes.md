@@ -22,14 +22,32 @@ All mirrored in the iOS repo's live copy, which is what the apps load; the files
 * `fgDeGender` (Level 2)
 One member's website removed at their request. An existing install keeps the stored address until it reloads its data.
 
+* `TemplateMin`, `TemplateMax` and `TemplateOutlaws` (Level 1)
+The six template organizations get `"isTemplate": true`, in their `optional` section: the three template clubs, the Outlaws, and the two template museums. Released apps ignore the key, so they keep showing these organizations (Data#111).
+
+API
+
+* __New `OrganizationTrait`, with `standard`, `inactive`, `template` and `rejected`, and the predicates `Organization.predicate(including:)` and `MemberPortfolio.organizationPredicate(including:)`.__
+An app passes the set of traits corresponding to its switch settings. A given organization matches if it has at least one of them (as with the member switches), so switching on a trait can only add organizations. `standard` means active and not a template, so it combines with no other trait. `inactive` and `rejected` come from the one status field, so they exclude each other, and each can combine only with `template`. An empty set matches nothing. Apps pass a set rather than an `NSPredicate` because a set is `Sendable` (Data#111).
+
+* __`Organization.count(context:organizationTypeE:including:)` replaces `count(context:organizationTypeE:)`.__
+It counts the organizations of one type that have at least one of `traits`, so that an on-screen count matches the list the switches show. The switch for the type itself doesn't apply: the iOS README says how many clubs there are, even when clubs are switched off. There is no default for `traits`, because which traits an app shows at first is up to the app. Requiring the argument is officially a MAJOR update, but the only consumers are the two apps: the iOS app changes its one caller, `ReadmeSectionOnFeaturesAndTips.swift`, in the commit that resolves this release (vdhamer/Photo-Club-Hub#900), and the HTML app doesn't call it. So it is treated as MINOR here.
+
+BEHAVIOR
+
+* __A Level 1 record may hold `"isTemplate": true` in its `optional` section.__
+It marks an imaginary organization that maintainers copy to start a file of their own. An absent key means false, so removing it clears the flag on the next load. Only Level 1 sets the flag; a Level 2 load leaves it alone. An `isTemplate` that isn't a JSON boolean, or one in a Level 2 file, stops a Debug build; a release build reads the first as false and ignores the second. Because maintainers may start a file by copying `TemplateMin` or `TemplateMax`, the key should only appear in a file named `Template*.level1.json`. Elsewhere it stops a Debug build, and a release build reads it as false, so a flag left in a copy can't hide real clubs. The daily `JSON in sync` workflow also fails on it, in either copy of the JSON file set (Data#111).
+
 MODEL
 
-* __Model version `Photo_Club_Hub_3_11_0`.__
-Opened as a copy of `3_10_0`, for the changes planned for this release.
+* __Model version `Photo_Club_Hub_3_11_0`: introduces a new Boolean `isTemplate` on `Organization`.__
+Opened as a copy of `3_10_0`. `isTemplate` is non-optional with default `NO`, so a lightweight migration makes every organization a non-template until the next load sets the flag from Level 1. No data reset is needed. `CoreDataMigrationTest` checks the default.
 
 TESTS
 
 * `OrganizationStatusTest` skips its check of the Dutch labels when the build has no compiled String Catalog, as on the GitHub runner.
+
+* `Level1TemplateTest` checks that `isTemplate` is read for clubs and museums, unchanged by a later Level 2 load, cleared when the key is removed, and stops a Debug build when it isn't a boolean or sits in a file not named `Template*`. `OrganizationTraitTest` checks all 16 sets of traits against every combination of status and `isTemplate`, for both predicates and for `count`. New fixtures: `TemplateFlagTest`, `TemplateFlagChangedTest`, `TemplateFlagBadTest` and `misplacedTemplateTest` (Level 1), and `templateClubTest` (Level 2).
 
 ---------------------------------------------------------------------------
 
