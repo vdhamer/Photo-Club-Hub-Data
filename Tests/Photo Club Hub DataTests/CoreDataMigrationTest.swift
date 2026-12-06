@@ -16,7 +16,7 @@ import CoreData // for NSPersistentStoreCoordinator
 @MainActor @Suite("Migrates stores from released model versions to the current one") struct CoreDataMigrationTests {
 
     @Test("A store from an older model opens with the current model, and keeps its data",
-          arguments: ["Photo_Club_Hub_3_11_0", // used by iOS 3.0.6 (Data 3.11.0)
+          arguments: ["Photo_Club_Hub_3_11_0", // used by the HTML app and iOS 3.0.6 development builds (Data 3.11.0)
                       "Photo_Club_Hub_3_10_0", // used by iOS 3.0.5 (Data 3.10.0 and 3.10.1)
                       "Photo_Club_Hub_3_9_0", // used by the HTML app and iOS 3.0.5 development builds (Data 3.9.0)
                       "Photo_Club_Hub_3_8_0", // used by app builds that resolve Data 3.8.0
