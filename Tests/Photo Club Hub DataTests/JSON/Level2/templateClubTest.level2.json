@@ -1,0 +1,18 @@
+{
+    "club": {
+        "idPlus": {
+            "town": "Logtown",
+            "fullName": "Template Club",
+            "nickName": "templateClubTest"
+        },
+        "coordinates": {
+            "latitude": 52.1,
+            "longitude": 6.1
+        },
+        "optional": {
+            "website": "https://www.template-club.example.org"
+        }
+    },
+
+    "members": [ ]
+}
