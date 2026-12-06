@@ -169,7 +169,8 @@ import os // for OSAllocatedUnfairLock
     // Level 1 passes "" for a missing maintainerEmail, but the persistent store holds that as nil.
     // Reloading the same record must not save the organization again:
     // each save is merged into the iOS app's viewContext (Data#123).
-    @Test("reloading an organization without a maintainerEmail doesn't trigger a save") func emptyMaintainerEmailIsNoChange() {
+    @Test("reloading an organization without a maintainerEmail doesn't trigger a save")
+    func emptyMaintainerEmailIsNoChange() {
         let noEmail = OrganizationOptionalFields(maintainerEmail: "")
         let org1 = Organization.findCreateUpdate(context: viewContext, organizationTypeEnum: .club, idPlus: idPlus,
                                                  optionalFields: noEmail)

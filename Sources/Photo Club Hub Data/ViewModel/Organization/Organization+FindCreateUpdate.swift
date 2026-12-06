@@ -182,7 +182,7 @@ extension Organization {
         // So replacing one address by another works, but erasing a stored address takes a data reset until Data#32.
         if let maintainerEmail = optionalFields.maintainerEmail, // nil: the file has no key, so keep the stored address
            maintainerEmail.isEmpty == false, // "": counts as no key, so also keep the stored address
-           self.maintainerEmail != maintainerEmail { // avoid the (slow) overwritting an address by the same address
+           self.maintainerEmail != maintainerEmail { // avoid the (slow) overwriting an address by the same address
             self.maintainerEmail = maintainerEmail
             modified = true }
 
