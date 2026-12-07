@@ -16,7 +16,8 @@ import CoreData // for NSPersistentStoreCoordinator
 @MainActor @Suite("Migrates stores from released model versions to the current one") struct CoreDataMigrationTests {
 
     @Test("A store from an older model opens with the current model, and keeps its data",
-          arguments: ["Photo_Club_Hub_3_11_0", // used by the HTML app and iOS 3.0.6 development builds (Data 3.11.0)
+          arguments: ["Photo_Club_Hub_3_11_1", // used by iOS 3.0.6 (Data 3.11.1), identical to 3_11_0
+                      "Photo_Club_Hub_3_11_0", // used by the HTML app and iOS 3.0.6 development builds (Data 3.11.0)
                       "Photo_Club_Hub_3_10_0", // used by iOS 3.0.5 (Data 3.10.0 and 3.10.1)
                       "Photo_Club_Hub_3_9_0", // used by the HTML app and iOS 3.0.5 development builds (Data 3.9.0)
                       "Photo_Club_Hub_3_8_0", // used by app builds that resolve Data 3.8.0
@@ -47,7 +48,8 @@ import CoreData // for NSPersistentStoreCoordinator
         // carried over: every organization is active until the next Level 1 load sets its status. The old store
         // has the club as former wherever the old model can say so, so this also shows that the old value is dropped.
         // A store from 3_10_0 on already has a status, and keeps it.
-        let oldModelHasStatus: Bool = ["Photo_Club_Hub_3_10_0", "Photo_Club_Hub_3_11_0"].contains(oldVersion)
+        let oldModelHasStatus: Bool = ["Photo_Club_Hub_3_10_0", "Photo_Club_Hub_3_11_0", "Photo_Club_Hub_3_11_1"]
+            .contains(oldVersion)
         #expect(club.status_ == (oldModelHasStatus ? "inactive" : "active"))
         // A log entry from 3_8_0 on keeps its row and text. One from 3_8_0 or 3_9_0 loses its isFormerOrganization_;
         // one from 3_10_0 on keeps its status.
@@ -57,7 +59,7 @@ import CoreData // for NSPersistentStoreCoordinator
         #expect(club.logEntries.allSatisfy { $0.status_ == (oldModelHasStatus ? "inactive" : nil) })
 
         // isTemplate is new in 3_11_0 (Data#111): false after the migration, unless the store already had it.
-        #expect(club.isTemplate == (oldVersion == "Photo_Club_Hub_3_11_0"))
+        #expect(club.isTemplate == ["Photo_Club_Hub_3_11_0", "Photo_Club_Hub_3_11_1"].contains(oldVersion))
 
         // The attributes that the old model lacked, with their defaults.
         #expect(club.badWebsites_ == nil)
