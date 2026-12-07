@@ -14,7 +14,7 @@ import CoreData // for NSPredicate
 /// Organizations can have multiple traits: `Template Club That Stopped` is both `inactive` and `template`.
 /// Apps pass a set of traits rather than an NSPredicate, because a set is Sendable (while NSPredicate wouldn't be).
 public enum OrganizationTrait: CaseIterable, Sendable {
-    /// An ordinary organization: active, and not a template or out of scope. No stored flag says this, so it is defined
+    /// A standard organization: active, and not a template or out of scope. No stored flag says this, so it is defined
     /// as having none of the other traits, like the members' "current" switch.
     case standard
 
