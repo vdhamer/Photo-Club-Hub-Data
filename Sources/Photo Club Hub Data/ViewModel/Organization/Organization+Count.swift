@@ -9,13 +9,10 @@ import CoreData
 
 extension Organization {
 
-    /// Counts the organizations of one type.
-    /// The counted organizations also need to have at least one of `traits` (Data#111).
+    /// Counts the organizations of one type that have at least one of `traits` (Data#111).
     ///
-    /// An app passes the traits its switches show, so that an on-screen count matches the visible list (#891, #900).
-    /// The app's switch for `organizationTypeE` itself doesn't apply:
-    /// the result is how many there would be on screen if that type were switched on;
-    /// the iOS README says how many clubs there are, even when clubs are switched off.
+    /// No app switch applies here, neither the one for `organizationTypeE` nor those for the traits.
+    /// The iOS Readme passes `[.standard]`, to state how many real clubs the app knows, whatever the switches (#900).
     public static func count(context: NSManagedObjectContext,
                              organizationTypeE: OrganizationTypeEnum,
                              including traits: Set<OrganizationTrait>) -> Int {
