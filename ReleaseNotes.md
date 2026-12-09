@@ -7,6 +7,17 @@ TO-DO
 
 ---------------------------------------------------------------------------
 
+### 3.12.0 (GitHub commit ???????) ??-12-2026
+
+DATA
+
+All mirrored in the iOS repo's live copy, which is what the apps load; the files here are the bundled fallback.
+
+* `clubsNL01`, `clubsNL03` to `clubsNL12`, `clubsNL14`, `clubsNL15` and `clubsNL17` (Level 1)
+40 Dutch clubs added, none of them a Fotobond member club, of which 32 are active. The other 8 have a log entry whose `"status"` is `"possiblyInactive"` (2) or `"rejected"` (6); the rejected ones are recorded so that the club-list generator and later searches recognize them. Most came from a cloud search whose pins, websites and remarks were checked locally against each club's own site. Fotogroep Haarlem gets a new remark, and AV Club Kennemerland, which meets at the same venue, a pin 0.0001 degree away from it (Project#30).
+
+---------------------------------------------------------------------------
+
 ### 3.11.1 (GitHub commit 1562d00) 07-12-2026
 
 BEHAVIOR
