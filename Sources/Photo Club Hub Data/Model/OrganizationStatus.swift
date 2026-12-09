@@ -16,7 +16,8 @@ import Foundation // for Bundle
 /// - The apps determine how to show these states: `inactive` and `possiblyInactive` may have the same icon,
 ///   but a different textual description.
 public enum OrganizationStatus: String, CaseIterable, Sendable {
-    /// Not in scope, such as an art circle listed only so the club-list generator recognizes it. Never shown.
+    /// Not in scope, such as an art circle listed only so the club-list generator recognizes it. Hidden by default;
+    /// the iOS app shows it, muted, only when a maintainers' Settings switch asks for it (vdhamer/Photo-Club-Hub#914).
     case rejected
 
     /// In scope and active: shown with a normal pin and card in the iOS app's maps. This is the "normal" case.
@@ -31,7 +32,7 @@ public enum OrganizationStatus: String, CaseIterable, Sendable {
 
 /*
  Rendering in the iOS map tab:
-    rejected → not shown (but recorded for data maintenance purposes)
+    rejected → recorded for data maintenance purposes; not shown, unless Settings asks for it (then a muted marker)
     active → normal marker on the map
     inactive/possiblyInactive → ghost-like marker that may be visible - depending on Settings.
  The inactive vs possiblyInactive distinction can be used for variants in wording (see below).
@@ -40,7 +41,7 @@ public enum OrganizationStatus: String, CaseIterable, Sendable {
 /// Localized labels for `OrganizationStatus`, in the same two variants as for `MemberStatus`.
 extension OrganizationStatus {
     /// The label to show with a ghost organization, in the system locale. nil means that nothing is shown,
-    /// because the organization is either shown normally (`active`) or not at all (`rejected`).
+    /// because the organization is either shown normally (`active`) or out of scope (`rejected`), which has no label.
     public var displayNameForAppUI: String? { displayNameForHTML(languageBundle: .photoClubHubDataModule) }
 
     /// The same label as `displayNameForAppUI`, in the language of the supplied bundle.
