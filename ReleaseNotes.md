@@ -7,7 +7,7 @@ TO-DO
 
 ---------------------------------------------------------------------------
 
-### 3.12.0 (GitHub commit ???????) ??-12-2026
+### 3.11.2 (GitHub commit ???????) ??-12-2026
 
 DATA
 
@@ -18,6 +18,20 @@ All mirrored in the iOS repo's live copy, which is what the apps load; the files
 
 * `clubsNL01` to `clubsNL17`, the six `clubsBE` files, `museumsAU`, `museumsGB`, `museumsNL` and `museumsUS` (Level 1)
 Every `remark` text is now at most 120 characters, so that it fits the two lines the iOS app's Maps tab reserves for it. 361 texts in 26 files were shortened, both `EN` and `NL`; only the `value` strings changed. Long ones mostly lost venue details, schedules and second examples; quotes were paraphrased, and one ethics rule was dropped. The new remarks of this release also got shorter, and most of them lost their log entries, which only explained how they were found; that belongs in the issue (Project#30). The legacy `root.level1.json` was left alone.
+
+PERFORMANCE
+
+* __`containsWordUsingNLP(targetWord:)` reuses one shared `NLTokenizer` instead of creating one per call.__
+Its result is unchanged. Creating the tokenizer took 44% of the main thread during a reload with text in the iOS Maps search field, because `fullNameTown` calls this for every organization whose name contains its town, on every redraw (vdhamer/Photo-Club-Hub#901). Calls now take turns through a lock, held for one short string at a time, because the tokenizer is not thread-safe and the loaders also read `fullNameTown` on background contexts. The lock is Swift's `Mutex` on iOS 18 and macOS 15, and `OSAllocatedUnfairLock` on iOS 17 and macOS 14. On a Mac a call takes about a tenth of the time it did; the effect in the apps is still to be measured (Data#130).
+
+MODEL
+
+* __Model version `Photo_Club_Hub_3_11_2`, identical to `3_11_1`.__
+Only the version number moves, so stores migrate without a data reset.
+
+TESTS
+
+* `StringContainsWordUsingNLPTest` checks six cases one after another, which catches state carried over between calls of the shared tokenizer, then 600 times in parallel. The suite passes on macOS 27, which takes the `Mutex` path, and on an iOS 17.5 simulator, which takes `OSAllocatedUnfairLock`.
 
 ---------------------------------------------------------------------------
 
