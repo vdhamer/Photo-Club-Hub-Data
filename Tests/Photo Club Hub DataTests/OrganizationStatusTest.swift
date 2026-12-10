@@ -9,16 +9,17 @@ import Testing
 @testable import Photo_Club_Hub_Data
 import Foundation // for Bundle
 
-// The labels that the apps show with a ghost organization (Data#116).
+// The labels that the apps show below an organization's town (Data#116, Data#128).
 @Suite("Tests the labels of OrganizationStatus") struct OrganizationStatusTests {
 
     @Test("The raw values are the JSON values") func rawValuesAreJsonValues() {
         #expect(OrganizationStatus.allCases.map(\.rawValue) == ["rejected", "active", "inactive", "possiblyInactive"])
     }
 
-    @Test("Only the two inactive statuses have a label") func onlyInactiveHaveLabel() {
+    @Test("Every status except active has a label") func everyStatusExceptActiveHasLabel() {
         let english = Bundle.photoClubHubDataModuleForLanguage("en")
-        #expect(OrganizationStatus.rejected.displayNameForHTML(languageBundle: english) == nil)
+        #expect(OrganizationStatus.rejected.displayNameForHTML(languageBundle: english) ==
+                "Out of scope")
         #expect(OrganizationStatus.active.displayNameForHTML(languageBundle: english) == nil)
         #expect(OrganizationStatus.inactive.displayNameForHTML(languageBundle: english) ==
                 "No longer active")
@@ -33,6 +34,8 @@ import Foundation // for Bundle
                    "The String Catalog is not compiled in this build"))
     func labelsInDutch() {
         let dutch = Bundle.photoClubHubDataModuleForLanguage("nl")
+        #expect(OrganizationStatus.rejected.displayNameForHTML(languageBundle: dutch) ==
+                "Buiten scope")
         #expect(OrganizationStatus.inactive.displayNameForHTML(languageBundle: dutch) ==
                 "Niet meer actief")
         #expect(OrganizationStatus.possiblyInactive.displayNameForHTML(languageBundle: dutch) ==

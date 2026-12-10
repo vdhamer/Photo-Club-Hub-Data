@@ -7,6 +7,19 @@ TO-DO
 
 ---------------------------------------------------------------------------
 
+### 3.12.0 (GitHub commit ???????) ??-12-2026
+
+BEHAVIOR
+
+* __`OrganizationStatus.rejected` has a label: "Out of scope", in Dutch "Buiten scope" (Data#128).__
+`displayNameForAppUI` and `displayNameForHTML(languageBundle:)` returned `nil` for it, because out-of-scope organizations never reached a screen. Since vdhamer/Photo-Club-Hub#914 a Settings switch shows them on the iOS Maps and Clubs tabs, and the label explains their muted marker. Only `.active` still returns `nil`. The iOS app's `InactiveTraitTest` assumes that only inactive statuses have a label, so it needs updating when the app resolves this release.
+
+TESTS
+
+* `OrganizationStatusTest` expects the new label in English and Dutch.
+
+---------------------------------------------------------------------------
+
 ### 3.11.2 (GitHub commit fbd3352) 10-12-2026
 
 DATA
