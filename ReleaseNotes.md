@@ -16,9 +16,6 @@ All mirrored in the iOS repo's live copy, which is what the apps load; the files
 * `clubsNL01`, `clubsNL09` and `clubsNL17` (Level 1)
 Four club names spell out "AFV" as "Algemene Foto Vereniging": De Pollen, Objectief, Blerick and het Motief. AFV Schagen already used the long form.
 
-* __Data reset.__
-Needed to cleanly accept the club name changes.
-
 * `fcDenDungen` (Level 2)
 All 11 members of Fotoclub Den Dungen get a `level3URL`: their own page on the club's site. Until now their portfolios opened the empty default page.
 
@@ -42,6 +39,17 @@ BEHAVIOR
 TESTS
 
 * `OrganizationStatusTest` expects the new label in English and Dutch.
+
+---------------------------------------------------------------------------
+
+### 3.11.3 (GitHub commit 435ec2c) 13-12-2026
+
+BEHAVIOR
+
+* __Data reset for iOS 3.0.6, from build 4671.__
+`Settings.userDefaultsKey` becomes `dataResetPending306b4671`, which matches the toggle in the app's `Settings.bundle`, so the app deletes its stored data once and reloads it. Four clubs were renamed in the live JSON after 3.11.2 ("AFV" is now "Algemene Foto Vereniging"), and without a reset they can show twice, under their old and new names.
+
+This patch is 3.11.2 plus this change. The model version stays `Photo_Club_Hub_3_11_2`, because the model doesn't change.
 
 ---------------------------------------------------------------------------
 
