@@ -9,6 +9,31 @@ TO-DO
 
 ### 3.12.0 (GitHub commit ???????) ??-12-2026
 
+DATA
+
+All mirrored in the iOS repo's live copy, which is what the apps load; the files here are the bundled fallback.
+
+* `clubsNL01`, `clubsNL09` and `clubsNL17` (Level 1)
+Four club names spell out "AFV" as "Algemene Foto Vereniging": De Pollen, Objectief, Blerick and het Motief. AFV Schagen already used the long form.
+
+* __Data reset.__
+Needed to cleanly accept the club name changes.
+
+* `fcDenDungen` (Level 2)
+All 11 members of Fotoclub Den Dungen get a `level3URL`: their own page on the club's site. Until now their portfolios opened the empty default page.
+
+* `fcEricamera` and `ffcShot71` (Level 2)
+Three more members get a working `level3URL` on their club's site: Edjoe Osinski (was the empty default page), Marie-Louise Gast (was a dead link) and Rita Dekkers (had none). Marie-Louise Gast's page is at `/jan-visser`, because Ericamera reuses the address of an earlier page. Edjoe Osinski and Rita Dekkers also get a `featuredImage`, which they lacked.
+
+* `Persoonlijk16` (Level 2)
+Ad van der Nat and Gilles de Rooij get a `level3URL` and a `featuredImage`, both from their own websites.
+
+* `photographerImage` for 32 members (Level 2)
+All 19 of `fgOirschot`, 10 of the 11 in `fcDenDungen`, and one each in `fcVeghel`, `fgWaalre` and `Persoonlijk16`. Each portrait comes from the member's own page, or from a members page that links it to that page.
+
+* `fcBellusImago` (Level 2)
+Three members added from the club's members page: René van Glabbeek, Thom de Vos and Tjakko Offenga.
+
 BEHAVIOR
 
 * __`OrganizationStatus.rejected` has a label: "Out of scope", in Dutch "Buiten scope" (Data#128).__
