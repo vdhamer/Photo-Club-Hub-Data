@@ -7,7 +7,18 @@ TO-DO
 
 ---------------------------------------------------------------------------
 
-### 3.11.2 (GitHub commit ???????) ??-12-2026
+### 3.11.3 (GitHub commit ???????) ??-12-2026
+
+BEHAVIOR
+
+* __Data reset for iOS 3.0.6, from build 4671.__
+`Settings.userDefaultsKey` becomes `dataResetPending306b4671`, which matches the toggle in the app's `Settings.bundle`, so the app deletes its stored data once and reloads it. Four clubs were renamed in the live JSON after 3.11.2 ("AFV" is now "Algemene Foto Vereniging"), and without a reset they can show twice, under their old and new names.
+
+This patch is 3.11.2 plus this change. The model version stays `Photo_Club_Hub_3_11_2`, because the model doesn't change.
+
+---------------------------------------------------------------------------
+
+### 3.11.2 (GitHub commit fbd3352) 10-12-2026
 
 DATA
 
