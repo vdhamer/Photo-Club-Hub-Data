@@ -1,0 +1,28 @@
+{
+    "clubs": [
+
+        {
+            "idPlus": {
+                "town": "Test Valley",
+                "fullName": "Luxembourg Specific Test Club",
+                "nickName": "LuSpecificTest"
+            },
+            "coordinates": {
+                "latitude": 49.61000,
+                "longitude": 6.13000
+            },
+            "optional": {
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Holds the luSpecific key path for check-fixture-coverage.py (Data#136). No test reads this file yet."
+                    }
+                ],
+                "luSpecific": {
+                    "flpaMember": true
+                }
+            }
+        }
+
+    ]
+}
