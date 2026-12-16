@@ -31,6 +31,21 @@ All 19 of `fgOirschot`, 10 of the 11 in `fcDenDungen`, and one each in `fcVeghel
 * `fcBellusImago` (Level 2)
 Three members added from the club's members page: René van Glabbeek, Thom de Vos and Tjakko Offenga.
 
+* `level2URL` in the Dutch and Belgian club files (Level 1)
+The placeholder addresses at `example.com` are gone for 635 clubs without a Level 2 file, and the 12 clubs with one now have its real address. Nothing fetches these addresses yet; this prepares for Data#8 and Data#9, where a club without `level2URL` has no Level 2 file.
+
+* `clubsNL` and `clubsBE-` files (Level 1)
+30 clubs and 2 status records added from a search of Facebook pages and groups (Data#134): 19 clubs in the Netherlands, none of them a Fotobond member, and 11 in Flanders. 27 are active; Fotoclub Wierden, Fotovrienden Vision (Brunssum) and Fotovrienden Gent carry `possiblyInactive`. All 30 have a `website`, often their Facebook page, and three also list a dead domain in `badWebsites`. 23 have a remark in English and Dutch. The status records are Fotokring Lyndacker (Heist-op-den-Berg, `possiblyInactive`) and Foto Collectief Heusden (`rejected`, an umbrella of the Heusden clubs). Adding records needs no data reset.
+
+* `clubsNL01`, `clubsNL06`, `clubsNL14`, `clubsNL15`, `clubsNL17`, `clubsBE-WestVlaanderen` (Level 1)
+6 active clubs added from the club list of the website builder Fotoclubsite.nl (fotoclubsite.nl/Platform/Clubs, 46 entries, Data#138): Fotoclub De Marner Kiek (Warfhuizen), Fotoclub Winssen, FC West Zeeuws-Vlaanderen (Waterlandkerkje), Fotoclub Klikkus (Tilburg), Fotoclub Vossenvuur (Brunssum) and Fotoclub Fotoflare (Zwevezele). None is a Fotobond member. All have a `website`; five have a remark in English and Dutch. FC West Zeeuws-Vlaanderen doesn't state where it meets, so its pin is at the Waterlandkerkje church where it exhibits. The other 40 entries were already present, or are test sites, empty placeholders, businesses or not photo clubs.
+
+* `clubsLU` (Level 1, new), `root_` (Level 1)
+Luxembourg is the third country: 38 records in one file without regions, included from `root_.level1.json` and bundled through `Package.swift` (Data#135). 31 are active clubs. 27 come from the club list of the Fédération Luxembourgeoise de la Photographie Artistique (FLPA, flpa.lu, page dated 25 Oct 2026). Four aren't on that list: Camera on t'Our (Clervaux), found through event listings, and Photo-Frënn Réimech (Remich), Mandiac Photoclub (Manternach) and the Luxembourg Streetphoto Collective, found through the company register and communes' lists of associations. The other seven records carry a logbook status so that they are recognized if they turn up again: one club that probably stopped (`possiblyInactive`), three dissolved associations (`inactive`) and three groups that aren't clubs (`rejected`: a film group, an open Meetup group and a photo studio). 23 active clubs have a website, found on their own domains, in their communes' lists of associations and on Facebook; FLPA lists none. 27 have a `maintainerEmail`: the address FLPA lists, or the club's own address where its site gives one. 22 have a remark in English and Dutch.
+
+* `luSpecific` (Level 1, new key)
+The 27 FLPA clubs in `clubsLU` carry `"luSpecific": { "flpaMember": true }` (Data#136). FLPA has no club numbers, so the key is a flag, and a club outside the FLPA leaves it out. No code in this package or the apps reads it yet; the review pages use it to color the Luxembourg pins. Both Level 1 guides in the iOS repo describe it.
+
 BEHAVIOR
 
 * __`OrganizationStatus.rejected` has a label: "Out of scope", in Dutch "Buiten scope" (Data#128).__
@@ -39,6 +54,7 @@ BEHAVIOR
 TESTS
 
 * `OrganizationStatusTest` expects the new label in English and Dutch.
+* New fixture `luSpecificTest.level1.json` (Level 1) contains the `luSpecific` key path, so `scripts/check-fixture-coverage.py` stays green. No test reads it yet.
 
 ---------------------------------------------------------------------------
 
