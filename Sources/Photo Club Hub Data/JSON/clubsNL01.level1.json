@@ -9,6 +9,21 @@
 
         {
             "idPlus": {
+                "town": "Bellingwolde",
+                "fullName": "Fotoclub Oost-Groningen",
+                "nickName": "fcOostGroningen"
+            },
+            "coordinates": {
+                "latitude": 53.11801,
+                "longitude": 7.16599
+            },
+            "optional": {
+                "website": "https://fotocluboostgroningen.nl"
+            }
+        },
+
+        {
+            "idPlus": {
                 "town": "Delfzijl",
                 "fullName": "FotoGroep Delfzijl",
                 "nickName": "fgDelfzijl"
@@ -19,7 +34,6 @@
             },
             "optional": {
                 "website": "https://www.fotogroepdelfzijl.nl/",
-                "level2URL": "https://www.example.com/fgDelfzijl.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -45,7 +59,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubnoorderlicht.nl/",
-                "level2URL": "https://www.example.com/fcNoorderlicht.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -74,7 +87,6 @@
             },
             "optional": {
                 "website": "http://fotogroepgarmerwolde.com/",
-                "level2URL": "https://www.example.com/fgGarmerwolde.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -103,7 +115,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubbeeldspraak.nl/",
-                "level2URL": "https://www.example.com/fcBeeldspraak.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -132,7 +143,6 @@
             },
             "optional": {
                 "website": "https://afvdaguerre.nl/",
-                "level2URL": "https://www.example.com/afvDaguerre.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -161,7 +171,6 @@
             },
             "optional": {
                 "badWebsites": [ "https://fotoblok050.nl/" ],
-                "level2URL": "https://www.example.com/Fotoblok050.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -219,7 +228,6 @@
             },
             "optional": {
                 "website": "https://www.trefshot.nl",
-                "level2URL": "https://www.example.com/Trefshot.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -245,7 +253,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubwesterkwartier.nl/",
-                "level2URL": "https://www.example.com/fcWesterkwartier.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -271,7 +278,6 @@
             },
             "optional": {
                 "website": "https://www.decycloop.nl/",
-                "level2URL": "https://www.example.com/fcCycloop.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -297,7 +303,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubstadskanaal.nl/",
-                "level2URL": "https://www.example.com/fcStadskanaal.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -323,7 +328,6 @@
             },
             "optional": {
                 "website": "https://www.facebook.com/knoalsterfotocollectief/",
-                "level2URL": "https://www.example.com/Knoalster.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -349,7 +353,6 @@
             },
             "optional": {
                 "website": "https://fotoclubobjectief.nl",
-                "level2URL": "https://www.example.com/fcObjectiefTenBoer.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -375,7 +378,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubveendam.nl/",
-                "level2URL": "https://www.example.com/fcVeendam.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -403,10 +405,34 @@
                 "longitude": 6.55885
             },
             "optional": {
-                "level2URL": "https://www.example.com/afvDePollen.level2.json",
                 "nlSpecific": {
                     "fotobondNumber": 110
                 }
+            }
+        },
+
+        {
+            "idPlus": {
+                "town": "Warfhuizen",
+                "fullName": "Fotoclub De Marner Kiek",
+                "nickName": "fcDeMarnerKiek"
+            },
+            "coordinates": {
+                "latitude": 53.34084,
+                "longitude": 6.42434
+            },
+            "optional": {
+                "website": "https://demarnerkiek.nl",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "At the start of each year, every member is given one word to make ten photos of."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Aan het begin van het jaar krijgt elk lid een woord om tien foto's bij te maken."
+                    }
+                ]
             }
         },
 
@@ -422,7 +448,6 @@
             },
             "optional": {
                 "website": "https://fgoldambt.wordpress.com/",
-                "level2URL": "https://www.example.com/fgOldambt.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -448,7 +473,6 @@
             },
             "optional": {
                 "website": "https://fotoclubdewiemers.nl/",
-                "level2URL": "https://www.example.com/fcWiemers.level2.json",
                 "remark": [
                     {
                         "language": "EN",

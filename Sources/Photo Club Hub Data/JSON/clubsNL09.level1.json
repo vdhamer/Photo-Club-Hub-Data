@@ -31,6 +31,21 @@
 
         {
             "idPlus": {
+                "town": "Bennebroek",
+                "fullName": "Fotogroep Bennebroek",
+                "nickName": "fgBennebroek"
+            },
+            "coordinates": {
+                "latitude": 52.32242,
+                "longitude": 4.59374
+            },
+            "optional": {
+                "website": "https://www.facebook.com/FotogroepBennebroek"
+            }
+        },
+
+        {
+            "idPlus": {
                 "town": "Beverwijk",
                 "fullName": "Fotoclub De Fotostropers",
                 "nickName": "fcFotostropers"
@@ -181,7 +196,6 @@
             },
             "optional": {
                 "website": "https://fotoclubcastricum.nl/",
-                "level2URL": "https://www.example.com/fcCastricum.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -210,7 +224,6 @@
             },
             "optional": {
                 "website": "https://fotokringpolderlicht.nl/",
-                "level2URL": "https://www.example.com/fkPolderlicht.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -264,7 +277,6 @@
             },
             "optional": {
                 "website": "https://fotogroephaarlem.nl/",
-                "level2URL": "https://www.example.com/fgHaarlem.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -292,6 +304,16 @@
                 "longitude": 4.63661
             },
             "optional": {
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "An open Meetup group without membership."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Een open Meetup-groep zonder lidmaatschap."
+                    }
+                ],
                 "logbook": [
                     {
                         "date": "2026-12-09",
@@ -315,7 +337,6 @@
             },
             "optional": {
                 "website": "http://fotokringheemskerk.nl/",
-                "level2URL": "https://www.example.com/fkHeemskerk.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -344,7 +365,6 @@
             },
             "optional": {
                 "website": "https://afv-objectief.nl",
-                "level2URL": "https://www.example.com/afvObjectief.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -373,7 +393,6 @@
             },
             "optional": {
                 "website": "https://www.fc-positief.nl/",
-                "level2URL": "https://www.example.com/fcPositiefNV.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -402,7 +421,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubuitgeest.nl/",
-                "level2URL": "https://www.example.com/fcUitgeest.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -431,7 +449,6 @@
             },
             "optional": {
                 "website": "https://www.fotokringuithoorn.nl/",
-                "level2URL": "https://www.example.com/fkUithoorn.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -460,7 +477,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubdesluiter.nl/",
-                "level2URL": "https://www.example.com/fcSluiter.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -486,7 +502,6 @@
             },
             "optional": {
                 "website": "https://fotogroepspectrum.nl/",
-                "level2URL": "https://www.example.com/fgSpectrum.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -512,7 +527,6 @@
             },
             "optional": {
                 "website": "https://fotokringzandvoort.com/",
-                "level2URL": "https://www.example.com/fkZandvoort.level2.json",
                 "remark": [
                     {
                         "language": "EN",

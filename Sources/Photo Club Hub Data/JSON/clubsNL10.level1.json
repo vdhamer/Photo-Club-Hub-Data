@@ -51,7 +51,6 @@
             },
             "optional": {
                 "website": "https://fotoclubalmere.nl/",
-                "level2URL": "https://www.example.com/fcAlmere.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -80,7 +79,6 @@
             },
             "optional": {
                 "website": "https://www.fotolinie.nl/",
-                "level2URL": "https://www.example.com/Fotolinie.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -134,7 +132,6 @@
             },
             "optional": {
                 "website": "https://vanfoto.nl",
-                "level2URL": "https://www.example.com/nfVAN.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -160,6 +157,16 @@
             },
             "optional": {
                 "website": "https://amsphotoclub.com/",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "An English-language hub for photography in Amsterdam, offering courses, workshops and event listings."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Een Engelstalig platform voor fotografie in Amsterdam, met cursussen, workshops en een agenda."
+                    }
+                ],
                 "logbook": [
                     {
                         "date": "2026-12-09",
@@ -183,6 +190,16 @@
             },
             "optional": {
                 "website": "https://analogclubamsterdam.substack.com/",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "An open community darkroom for analog photography, with a newsletter about its events."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Een open, gedeelde donkere kamer voor analoge fotografie, met een nieuwsbrief over de activiteiten."
+                    }
+                ],
                 "logbook": [
                     {
                         "date": "2026-12-09",
@@ -206,7 +223,6 @@
             },
             "optional": {
                 "website": "https://www.fvgvb.nl/",
-                "level2URL": "https://www.example.com/fcFVGVB.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -235,7 +251,6 @@
             },
             "optional": {
                 "website": "https://www.nafva.nl/",
-                "level2URL": "https://www.example.com/fcNAFVA.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -297,7 +312,6 @@
             },
             "optional": {
                 "website": "https://fotoclubkiekendief.nl/",
-                "level2URL": "https://www.example.com/fcKiekendief.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -323,7 +337,6 @@
             },
             "optional": {
                 "website": "https://lfc.nl/",
-                "level2URL": "https://www.example.com/LFC.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -355,7 +368,6 @@
                 "longitude": 5.03192
             },
             "optional": {
-                "level2URL": "https://www.example.com/onlineFotoclub.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -406,7 +418,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubpurmerend.nl/",
-                "level2URL": "https://www.example.com/fcPurmerend.level2.json",
                 "remark": [
                     {
                         "language": "EN",

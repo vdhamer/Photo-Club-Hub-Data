@@ -19,7 +19,6 @@
             },
             "optional": {
                 "website": "https://www.afovera.nl",
-                "level2URL": "http://www.example.com/fcAfovera.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -74,7 +73,6 @@
             },
             "optional": {
                 "website": "https://www.befoam.nl",
-                "level2URL": "http://www.example.com/fcBeFoAm.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -103,7 +101,6 @@
             },
             "optional": {
                 "website": "https://www.vnfdrenthe.nl",
-                "level2URL": "https://www.example.com/vnfDrenthe.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -130,7 +127,6 @@
             "optional": {
                 "website": "https://www.fcbo.nl",
                 "badWebsites": [ "https://fotoclubborgerodoorn.nl" ],
-                "level2URL": "http://www.example.com/fcBorgerOdoorn.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -188,7 +184,6 @@
             },
             "optional": {
                 "website": "https://www.afvgoedlicht.nl",
-                "level2URL": "https://www.example.com/afvGoedLicht.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -215,7 +210,6 @@
             "optional": {
                 "website": "https://www.fotoclub-dalfsen.nl",
                 "badWebsites": [ "https://fotoclubdalfsen.nl" ],
-                "level2URL": "https://www.example.com/fcDalfsen.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -247,7 +241,7 @@
                 "longitude": 6.48451
             },
             "optional": {
-                "level2URL": "http://www.example.com/Persoonlijk03.level2.json",
+                "level2URL": "https://raw.githubusercontent.com/vdhamer/Photo-Club-Hub/refs/heads/main/JSON/Persoonlijk03.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -276,7 +270,6 @@
             },
             "optional": {
                 "website": "https://www.fotofunemmen.nl",
-                "level2URL": "https://www.example.com/fotoFunEmmen.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -302,7 +295,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubgenemuiden.nl/",
-                "level2URL": "https://www.example.com/fcGenemuiden.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -328,7 +320,6 @@
             },
             "optional": {
                 "website": "https://www.giaf.nl",
-                "level2URL": "http://www.example.com/fcGiaf.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -357,7 +348,6 @@
             },
             "optional": {
                 "website": "https://www.fotocollectiefhardenberg.nl/",
-                "level2URL": "http://www.example.com/fcHardenberg.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -383,7 +373,6 @@
             },
             "optional": {
                 "website": "https://fotogroephoogeveen.nl",
-                "level2URL": "http://www.example.com/fgHoogeveen.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -402,6 +391,31 @@
 
         {
             "idPlus": {
+                "town": "Klazienaveen",
+                "fullName": "Fotogroep Klazienaveen",
+                "nickName": "fgKlazienaveen"
+            },
+            "coordinates": {
+                "latitude": 52.72539,
+                "longitude": 6.98521
+            },
+            "optional": {
+                "website": "https://fotogroep-klazienaveen.nl",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Founded in 1994. Its yearly program is drawn up from suggestions by all members."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Opgericht in 1994. Het jaarprogramma wordt samengesteld uit voorstellen van alle leden."
+                    }
+                ]
+            }
+        },
+
+        {
+            "idPlus": {
                 "town": "Meppel",
                 "fullName": "Fotogroep Meppel",
                 "nickName": "fgMeppel"
@@ -412,7 +426,6 @@
             },
             "optional": {
                 "website": "https://www.fotogroepmeppel.nl",
-                "level2URL": "http://www.example.com/fgMeppel.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -441,7 +454,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubnoordenveld.nl",
-                "level2URL": "https://www.example.com/fcNoordenveld.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -467,7 +479,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubommen.nl",
-                "level2URL": "https://www.example.com/fcOmmen.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -493,7 +504,6 @@
             },
             "optional": {
                 "website": "https://www.fotogroeprolde.nl",
-                "level2URL": "https://www.example.com/fgRolde.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -519,7 +529,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubdewolden.nl/",
-                "level2URL": "http://www.example.com/fcDWolden.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -545,7 +554,16 @@
             },
             "optional": {
                 "badWebsites": [ "https://vafs.nl" ],
-                "level2URL": "https://www.example.com/fcVAFS.level2.json",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Founded in 2004."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Opgericht in 2004."
+                    }
+                ],
                 "logbook": [
                     {
                         "date": "2026-11-27",
@@ -569,7 +587,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubspijkerboor.nl",
-                "level2URL": "https://www.example.com/fcSpijkerboor.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -585,6 +602,21 @@
 
         {
             "idPlus": {
+                "town": "Tuk",
+                "fullName": "Fotoclub Tuk",
+                "nickName": "fcTuk"
+            },
+            "coordinates": {
+                "latitude": 52.79670,
+                "longitude": 6.09519
+            },
+            "optional": {
+                "website": "https://www.facebook.com/groups/141524742679634"
+            }
+        },
+
+        {
+            "idPlus": {
                 "town": "Vollenhove",
                 "fullName": "Fotoclub Din81",
                 "nickName": "fcDin81"
@@ -595,7 +627,6 @@
             },
             "optional": {
                 "website": "https://www.fcdin81.nl/",
-                "level2URL": "https://www.example.com/fcDin81.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -628,7 +659,6 @@
             },
             "optional": {
                 "website": "https://fotoclubwesterveld.nl",
-                "level2URL": "http://www.example.com/fcwesterveld.level2.json",
                 "remark": [
                     {
                         "language": "EN",

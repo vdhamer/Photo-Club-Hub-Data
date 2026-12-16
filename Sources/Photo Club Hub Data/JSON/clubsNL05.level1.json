@@ -19,7 +19,16 @@
             },
             "optional": {
                 "website": "https://www.facebook.com/FotogroepEninver73/",
-                "level2URL": "https://www.example.com/fgEninver73.level2.json",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Probably named after the Almelo district of Eninver, and founded in 1973."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Vermoedelijk genoemd naar de Almelose wijk Eninver en opgericht in 1973."
+                    }
+                ],
                 "logbook": [
                     {
                         "date": "2026-11-27",
@@ -43,7 +52,6 @@
             },
             "optional": {
                 "website": "https://www.fotogroepschelfhorst.nl/",
-                "level2URL": "https://www.example.com/fgSchelfhorst.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -97,7 +105,6 @@
             },
             "optional": {
                 "website": "http://www.fotogroepboekelo.nl/",
-                "level2URL": "https://www.example.com/fgBoekelo.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -126,7 +133,6 @@
             },
             "optional": {
                 "website": "http://www.fotoclub-borne.nl/",
-                "level2URL": "https://www.example.com/fcBorne.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -140,6 +146,39 @@
                 "nlSpecific": {
                     "fotobondNumber": 510
                 }
+            }
+        },
+
+        {
+            "idPlus": {
+                "town": "Delden",
+                "fullName": "Fotoclub de Hof",
+                "nickName": "fcDeHof"
+            },
+            "coordinates": {
+                "latitude": 52.26204,
+                "longitude": 6.70911
+            },
+            "optional": {
+                "website": "https://www.facebook.com/fotoclubdehof",
+                "badWebsites": [ "https://fotoclubdehof.nl" ],
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Probably named after Hof van Twente, the municipality that Delden belongs to."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Vermoedelijk genoemd naar Hof van Twente, de gemeente waartoe Delden behoort."
+                    }
+                ],
+                "logbook": [
+                    {
+                        "date": "2026-12-16",
+                        "author": "list maintainer",
+                        "text": "The domain fotoclubdehof.nl does not resolve, so the Facebook page is the website. The old domain is listed in case someone else takes it over."
+                    }
+                ]
             }
         },
 
@@ -180,7 +219,6 @@
             },
             "optional": {
                 "website": "https://fotoclub-bruggert.weebly.com",
-                "level2URL": "https://www.example.com/fcBruggert.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -206,7 +244,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubdezoeker.nl/",
-                "level2URL": "https://www.example.com/fcDeZoeker.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -235,7 +272,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclub-twente.nl/",
-                "level2URL": "https://www.example.com/fcTwente.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -264,7 +300,6 @@
             },
             "optional": {
                 "website": "https://fotogroephaaksbergen.nl/",
-                "level2URL": "https://www.example.com/fgHaaksbergen.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -293,7 +328,6 @@
             },
             "optional": {
                 "website": "https://fotoclubberkelland.nl",
-                "level2URL": "https://www.example.com/fcBerkelland.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -321,7 +355,6 @@
                 "longitude": 6.79240
             },
             "optional": {
-                "level2URL": "https://www.example.com/fcHolec.level2.json",
                 "nlSpecific": {
                     "fotobondNumber": 516
                 }
@@ -340,7 +373,6 @@
             },
             "optional": {
                 "website": "https://hafv.nl/",
-                "level2URL": "https://www.example.com/HAFV.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -369,7 +401,6 @@
             },
             "optional": {
                 "website": "https://www.natuurfocus.org",
-                "level2URL": "https://www.example.com/nfFocus.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -395,7 +426,6 @@
             },
             "optional": {
                 "website": "https://dinkelshoot.nl",
-                "level2URL": "https://www.example.com/fcDinkelshoot.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -421,7 +451,6 @@
             },
             "optional": {
                 "website": "https://www.fcoldenzaal.nl/",
-                "level2URL": "https://www.example.com/fcOldenzaal.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -430,6 +459,40 @@
                     {
                         "language": "NL",
                         "value": "Leden maken een kettingfoto: op een startfoto komt steeds een vervolg, dat wordt doorgegeven aan de volgende deelnemer."
+                    }
+                ]
+            }
+        },
+
+        {
+            "idPlus": {
+                "town": "Wierden",
+                "fullName": "Fotoclub Wierden",
+                "nickName": "fcWierden"
+            },
+            "coordinates": {
+                "latitude": 52.35799,
+                "longitude": 6.59218
+            },
+            "optional": {
+                "website": "https://www.facebook.com/profile.php?id=100032074521871",
+                "badWebsites": [ "https://fotoclubwierden.nl" ],
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Founded in 1972 as a club of friends; also known as FCW."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Opgericht in 1972 als vriendenclub; ook bekend als FCW."
+                    }
+                ],
+                "logbook": [
+                    {
+                        "date": "2026-12-16",
+                        "author": "list maintainer",
+                        "text": "The domain fotoclubwierden.nl does not resolve, and the club's Facebook page has no posts after September 2019. Assumed stopped.",
+                        "status": "possiblyInactive"
                     }
                 ]
             }
