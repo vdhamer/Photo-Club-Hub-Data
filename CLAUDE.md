@@ -58,13 +58,22 @@ extra expertise), and a test that asserts on it goes red on correct work.
 
 `LevelLoader.loadAllLevels()` starts the Level 1 tree at `builtInLevel1RootName` (`"root_"`, `LevelLoader.swift:23`)
 unless a caller passes `level1RootURL` (vdhamer/Photo-Club-Hub#829), which neither app does. So both apps start at
-`root_.level1.json`. That file is header-only: it includes `clubsNL.level1.json` (which in turn includes one
-`clubsNLxx` file per Fotobond Afdeling, `xx` being the afdeling number, as an empty placeholder where no club is
-listed yet) plus `museums.level1.json`. Every club and museum record arrives through those includes, except the two
-template clubs, which only the hardcoded Level 2 loaders create (until Data#8).
+`root_.level1.json`. That file is header-only: it includes `clubsBE.level1.json` (which in turn includes one
+`clubsBE-xx` file per Flemish province plus Brussels), `clubsLU.level1.json` (Luxembourg, one file),
+`clubsNL.level1.json` (which in turn includes one `clubsNLxx` file per Fotobond Afdeling, `xx` being the afdeling
+number, as an empty placeholder where no club is listed yet), `museums.level1.json` and `templates.level1.json`.
+Every club and museum record arrives through those includes, the template clubs included (since Data 3.10.1).
 
 ```
 root_.level1.json                header only
+├── clubsBE.level1.json          header only
+│   ├── clubsBE-Antwerpen.level1.json
+│   ├── clubsBE-Brussel.level1.json
+│   ├── clubsBE-Limburg.level1.json
+│   ├── clubsBE-OostVlaanderen.level1.json
+│   ├── clubsBE-VlaamsBrabant.level1.json
+│   └── clubsBE-WestVlaanderen.level1.json
+├── clubsLU.level1.json          Luxembourg, one file
 ├── clubsNL.level1.json          header only
 │   ├── clubsNL01.level1.json    Groningen
 │   ├── clubsNL02.level1.json    Friesland
@@ -82,17 +91,21 @@ root_.level1.json                header only
 │   ├── clubsNL15.level1.json    Brabant West
 │   ├── clubsNL16.level1.json    Brabant Oost
 │   └── clubsNL17.level1.json    Limburg
-└── museums.level1.json          lists museums itself, and includes one file per country
-    ├── museumsAU.level1.json
-    ├── museumsCN.level1.json
-    ├── museumsDE.level1.json
-    ├── museumsGB.level1.json
-    ├── museumsJP.level1.json
-    ├── museumsNL.level1.json
-    └── museumsUS.level1.json
+├── museums.level1.json          lists museums itself, and includes one file per country
+│   ├── museumsAU.level1.json
+│   ├── museumsCN.level1.json
+│   ├── museumsDE.level1.json
+│   ├── museumsGB.level1.json
+│   ├── museumsJP.level1.json
+│   ├── museumsNL.level1.json
+│   └── museumsUS.level1.json
+└── templates.level1.json        header only
+    ├── TemplateMax.level1.json
+    ├── TemplateMin.level1.json
+    └── TemplateOutlaws.level1.json
 ```
 
-Outside the tree: `root.level1.json` (the legacy flat file, see below) and the template clubs' Level 1 files.
+Outside the tree: `root.level1.json` (the legacy flat file, see below).
 
 The tree's file names must stay free of dots until Data#108 moves the data. Data 3.9.0 reads dotted names such as
 `afd16.NL.clubs.level1.json` (Data#106, Data#107), but released apps skip an include with one (Release builds silently,
