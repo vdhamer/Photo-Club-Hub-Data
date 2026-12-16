@@ -19,7 +19,6 @@
             },
             "optional": {
                 "website": "https://focascaldis.wixsite.com/foca-scaldis-avelgem",
-                "level2URL": "https://www.example.com/focaScaldis.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -45,7 +44,6 @@
             },
             "optional": {
                 "website": "https://objektiv.be",
-                "level2URL": "https://www.example.com/fcObjektiv.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -54,6 +52,31 @@
                     {
                         "language": "NL",
                         "value": "Opgericht in 2007 door negen vrienden."
+                    }
+                ]
+            }
+        },
+
+        {
+            "idPlus": {
+                "town": "Bredene",
+                "fullName": "Fotografieclub ISO 8450",
+                "nickName": "iso8450"
+            },
+            "coordinates": {
+                "latitude": 51.22225,
+                "longitude": 2.95337
+            },
+            "optional": {
+                "website": "https://iso8450.be",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Its photo assignments are open to non-members too; the entries are shown and discussed at a photo cafe."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Ook niet-leden kunnen meedoen aan de foto-opdrachten; de inzendingen worden besproken op een fotocafé."
                     }
                 ]
             }
@@ -71,7 +94,6 @@
             },
             "optional": {
                 "website": "https://brugsfotoatelier.be",
-                "level2URL": "https://www.example.com/brugsFotoatelier.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -96,7 +118,6 @@
                 "longitude": 3.22440
             },
             "optional": {
-                "level2URL": "https://www.example.com/fcOmega.level2.json",
                 "logbook": [
                     {
                         "date": "2026-11-27",
@@ -119,7 +140,6 @@
             },
             "optional": {
                 "website": "https://wp.studio1brugge.be",
-                "level2URL": "https://www.example.com/fcStudio1Brugge.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -128,6 +148,31 @@
                     {
                         "language": "NL",
                         "value": "Genoemd naar de studio waar de club na de oprichting in 1968 om de veertien dagen samenkwam."
+                    }
+                ]
+            }
+        },
+
+        {
+            "idPlus": {
+                "town": "Deerlijk",
+                "fullName": "Fotoclub Deerlijk",
+                "nickName": "fcDeerlijk"
+            },
+            "coordinates": {
+                "latitude": 50.85360,
+                "longitude": 3.35465
+            },
+            "optional": {
+                "website": "https://fotoclubdeerlijk.be",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Exhibition visitors vote for their favorite photos; one voter, drawn at random, picks a photo to take home."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Bezoekers van de tentoonstelling stemmen op hun favoriete foto's; een uitgelote stemmer mag een foto kiezen."
                     }
                 ]
             }
@@ -146,7 +191,6 @@
             "optional": {
                 "badWebsites": [ "http://fotoclub-bellebos.be", "https://www.fotoclub-bellebos.com", "http://www.fotoclubbellebos.be" ],
                 "website": "https://www.facebook.com/groups/1541836932771932/",
-                "level2URL": "https://www.example.com/fcBellebos.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -179,7 +223,6 @@
             },
             "optional": {
                 "website": "https://www.frame-it.one",
-                "level2URL": "https://www.example.com/frameIt.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -205,7 +248,6 @@
             },
             "optional": {
                 "website": "https://harelbeeksefotovrienden.be",
-                "level2URL": "https://www.example.com/harelbeekseFotovrienden.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -231,7 +273,16 @@
             },
             "optional": {
                 "website": "https://www.spectrumheuvelland.be",
-                "level2URL": "https://www.example.com/spectrumHeuvelland.level2.json"
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Conceived on a 1977 cycling trip to Rome, whose support car carried a photographer. Founded in 1978."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Bedacht tijdens een fietstocht naar Rome in 1977, met een fotograaf in de volgwagen. Opgericht in 1978."
+                    }
+                ]
             }
         },
 
@@ -247,7 +298,16 @@
             },
             "optional": {
                 "website": "https://fotoclubieper.cultuursmakers.be",
-                "level2URL": "https://www.example.com/cultuursmakersIeper.level2.json",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Part of Cultuursmakers, a Flemish sociocultural association founded in 1922."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Onderdeel van Cultuursmakers, een Vlaamse sociaal-culturele vereniging uit 1922."
+                    }
+                ],
                 "logbook": [
                     {
                         "date": "2026-11-27",
@@ -270,7 +330,6 @@
             },
             "optional": {
                 "website": "https://kordial.jouwweb.nl",
-                "level2URL": "https://www.example.com/fcKordial.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -304,7 +363,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubieper.be/ifdk.html",
-                "level2URL": "https://www.example.com/ifdkIeper.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -338,7 +396,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubieper.be/picamera.html",
-                "level2URL": "https://www.example.com/picamera.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -372,7 +429,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubieper.be/tcc.html",
-                "level2URL": "https://www.example.com/tccIeper.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -406,7 +462,6 @@
             },
             "optional": {
                 "website": "https://fodiak.be",
-                "level2URL": "https://www.example.com/fodiak.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -432,7 +487,6 @@
             },
             "optional": {
                 "website": "https://www.jomi-fotografiegroep.be",
-                "level2URL": "https://www.example.com/jomi.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -458,7 +512,6 @@
             },
             "optional": {
                 "website": "https://www.instagram.com/fotogroeninghe/",
-                "level2URL": "https://www.example.com/fcGroeninghe.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -482,6 +535,39 @@
         {
             "idPlus": {
                 "town": "Kortrijk",
+                "fullName": "Koninklijke Kortrijkse Fotoclub",
+                "nickName": "fcKortrijk"
+            },
+            "coordinates": {
+                "latitude": 50.82691,
+                "longitude": 3.27843
+            },
+            "optional": {
+                "website": "https://www.facebook.com/profile.php?id=61554887859505",
+                "badWebsites": [ "https://koninklijke-kortrijkse-fotoclub.be" ],
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "In Belgium, 'Koninklijke' (royal) can be granted to an association after 50 uninterrupted years."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "In België kan een vereniging na 50 jaar onafgebroken bestaan de titel 'Koninklijke' verleend krijgen."
+                    }
+                ],
+                "logbook": [
+                    {
+                        "date": "2026-12-16",
+                        "author": "list maintainer",
+                        "text": "The domain koninklijke-kortrijkse-fotoclub.be does not resolve, so the Facebook page is the website. The old domain is listed in case someone else takes it over."
+                    }
+                ]
+            }
+        },
+
+        {
+            "idPlus": {
+                "town": "Kortrijk",
                 "fullName": "PxL Fotocollectief",
                 "nickName": "pxlKortrijk"
             },
@@ -491,7 +577,6 @@
             },
             "optional": {
                 "website": "https://pxlfotocollectief.be",
-                "level2URL": "https://www.example.com/pxlKortrijk.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -524,7 +609,6 @@
             },
             "optional": {
                 "website": "https://www.dzlauwe.be",
-                "level2URL": "https://www.example.com/fcDigitaalZien.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -550,7 +634,6 @@
             },
             "optional": {
                 "website": "https://lidiac.be",
-                "level2URL": "https://www.example.com/lidiac.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -575,7 +658,6 @@
                 "longitude": 2.82345
             },
             "optional": {
-                "level2URL": "https://www.example.com/fcCandela.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -607,7 +689,6 @@
                 "longitude": 2.91253
             },
             "optional": {
-                "level2URL": "https://www.example.com/fcDeMeeuwen.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -640,7 +721,6 @@
             },
             "optional": {
                 "website": "https://fotoclubexif.be",
-                "level2URL": "https://www.example.com/fcExif.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -666,7 +746,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclub-terstreep.be",
-                "level2URL": "https://www.example.com/fcTerStreep.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -692,7 +771,6 @@
             },
             "optional": {
                 "badWebsites": [ "https://nfhd.be" ],
-                "level2URL": "https://www.example.com/fcDeOtter.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -730,7 +808,6 @@
             },
             "optional": {
                 "website": "https://www.knipoogje.be",
-                "level2URL": "https://www.example.com/knipoogje.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -757,7 +834,6 @@
             "optional": {
                 "website": "https://www.facebook.com/FocidiaRuiselede/",
                 "badWebsites": [ "http://www.focidia-ruiselede.be" ],
-                "level2URL": "https://www.example.com/focidia.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -790,7 +866,6 @@
             },
             "optional": {
                 "website": "https://www.gammatielt.be",
-                "level2URL": "https://www.example.com/fkGamma.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -815,7 +890,6 @@
                 "longitude": 3.06875
             },
             "optional": {
-                "level2URL": "https://www.example.com/fcCameraObscuraWijnendale.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -848,7 +922,6 @@
             },
             "optional": {
                 "website": "https://www.aquarius-digitaal-veldegem.be",
-                "level2URL": "https://www.example.com/fcAquarius.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -874,7 +947,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclubwesthoek.eu",
-                "level2URL": "https://www.example.com/fcWesthoek.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -900,7 +972,6 @@
             },
             "optional": {
                 "website": "https://sites.google.com/view/lichtdrukmaal",
-                "level2URL": "https://www.example.com/fcLichtdrukmaal.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -925,7 +996,6 @@
                 "longitude": 3.43236
             },
             "optional": {
-                "level2URL": "https://www.example.com/vtbWaregem.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -958,7 +1028,6 @@
             },
             "optional": {
                 "website": "https://www.waro-waregem.be",
-                "level2URL": "https://www.example.com/waro.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -984,7 +1053,6 @@
             },
             "optional": {
                 "website": "https://www.fotoclub-kiknu-wervik.be",
-                "level2URL": "https://www.example.com/fcKiknu.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -1010,7 +1078,6 @@
             },
             "optional": {
                 "website": "https://eos-wevelgem.be",
-                "level2URL": "https://www.example.com/fgEosWevelgem.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -1035,7 +1102,17 @@
                 "longitude": 2.97573
             },
             "optional": {
-                "level2URL": "https://www.example.com/fgKasteelZandvoorde.level2.json",
+                "website": "https://www.facebook.com/FotogroeptKasteel",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Held its 25th photo salon in April 2026."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Hield in april 2026 zijn 25e fotosalon."
+                    }
+                ],
                 "logbook": [
                     {
                         "date": "2026-11-27",
@@ -1058,7 +1135,6 @@
             },
             "optional": {
                 "website": "https://kiwabizedelgem.wixsite.com/kiwabi",
-                "level2URL": "https://www.example.com/kiwabi.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -1084,7 +1160,6 @@
             },
             "optional": {
                 "website": "http://www.sobekafotoclub.be",
-                "level2URL": "https://www.example.com/fcSobeka.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -1110,7 +1185,6 @@
             },
             "optional": {
                 "website": "https://culturazwevezele.be",
-                "level2URL": "https://www.example.com/culturaZwevezele.level2.json",
                 "remark": [
                     {
                         "language": "EN",
@@ -1134,6 +1208,31 @@
         {
             "idPlus": {
                 "town": "Zwevezele",
+                "fullName": "Fotoclub Fotoflare",
+                "nickName": "fcFotoflare"
+            },
+            "coordinates": {
+                "latitude": 51.03577,
+                "longitude": 3.21090
+            },
+            "optional": {
+                "website": "https://www.fotoclub-fotoflare.be",
+                "remark": [
+                    {
+                        "language": "EN",
+                        "value": "Deliberately avoids photo competitions, because it believes they have limited value."
+                    },
+                    {
+                        "language": "NL",
+                        "value": "Neemt bewust niet deel aan fotowedstrijden, omdat die weinig meerwaarde bieden."
+                    }
+                ]
+            }
+        },
+
+        {
+            "idPlus": {
+                "town": "Zwevezele",
                 "fullName": "Koninklijke Fotokring Argos",
                 "nickName": "fkArgos"
             },
@@ -1143,7 +1242,6 @@
             },
             "optional": {
                 "website": "https://www.fotokringargos.be",
-                "level2URL": "https://www.example.com/fkArgos.level2.json",
                 "remark": [
                     {
                         "language": "EN",
