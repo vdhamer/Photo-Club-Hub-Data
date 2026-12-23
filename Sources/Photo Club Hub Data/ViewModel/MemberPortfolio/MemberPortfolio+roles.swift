@@ -90,7 +90,7 @@ extension MemberPortfolio { // computed properties related to roles of members i
     /// A row whose `organization_` is nil, as on a deleted row (#802), gets only role description.
     ///
     /// - Parameter language: The language of the whole string, or `nil` for the system's language and the stored town.
-    public func roleDescriptionOfClubTown(language: Language?) -> String {
+    public func roleWithinClubDescription(language: Language?) -> String {
         let languageBundle: Bundle = if let language {
             Bundle.photoClubHubDataModuleForLanguage(language.isoCode)
         } else {

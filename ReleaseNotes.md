@@ -46,6 +46,11 @@ Luxembourg is the third country: 38 records in one file without regions, include
 * `luSpecific` (Level 1, new key)
 The 27 FLPA clubs in `clubsLU` carry `"luSpecific": { "flpaMember": true }` (Data#136). FLPA has no club numbers, so the key is a flag, and a club outside the FLPA leaves it out. No code in this package or the apps reads it yet; the review pages use it to color the Luxembourg pins. Both Level 1 guides in the iOS repo describe it.
 
+API
+
+* __`MemberPortfolio.roleDescriptionOfClubTown(language:)` is renamed `roleWithinClubDescription(language:)` (Data#141).__
+The string describes the photographer's role within one club, which the club's name and town identify, as in "Lid van Fotogroep de Gender (Eindhoven)". It doesn't describe the club or the town. Behavior is unchanged. Removing a public name is strictly speaking a MAJOR change, but the only current consumers are the two apps, and each changes its callers when it resolves this release: the iOS app's two in `MemberPortfolioRow.swift` and `DualImageWithCaptionAndControls.swift`, and the HTML app's one in `ExpertisePage.swift`. So it is treated as MINOR, as Data#39 and Data#99 were in 3.9.0.
+
 BEHAVIOR
 
 * __`OrganizationStatus.rejected` has a label: "Out of scope", in Dutch "Buiten scope" (Data#128).__
