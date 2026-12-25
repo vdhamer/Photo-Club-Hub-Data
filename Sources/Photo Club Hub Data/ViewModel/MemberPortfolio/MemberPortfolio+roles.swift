@@ -79,7 +79,36 @@ extension MemberPortfolio { // computed properties related to roles of members i
         return MemberStatus.current.displayNameForHTML(languageBundle: languageBundle)
     }
 
+    /// Returns the localized word placed before the name of an organization that is (possibly) no longer active,
+    /// or nil for any other status.
+    ///
+    /// `rejected` gets no prefix: the apps don't show an out-of-scope organization as a club (Data#128).
+    /// The keys are separate from the member's "former", so a translation can differ for the organization.
+    /// - Parameter languageBundle: The bundle used to resolve localized strings.
+    private func organizationStatusPrefix(_ status: OrganizationStatus, languageBundle: Bundle) -> String? {
+        switch status {
+        case .inactive:
+            return String(localized: "formerOrganization",
+                          table: "PhotoClubHubData",
+                          bundle: languageBundle,
+                          comment: "Placed before the name of a club or museum that is no longer active.")
+        case .possiblyInactive:
+            return String(localized: "possiblyFormerOrganization",
+                          table: "PhotoClubHubData",
+                          bundle: languageBundle,
+                          comment: "Placed before the name of a club or museum that may no longer be active.")
+        case .active, .rejected:
+            return nil
+        }
+    }
+
     /// Returns a localized String such as "Secretary and member of Fotogroep Argus ('s-Hertogenbosch)".
+    ///
+    /// For an organization that is (possibly) no longer active, a prefix precedes its name (Data#115):
+    /// "Member of former Fotogroep Argus ('s-Hertogenbosch)", or "Member of former (?) …" for `possiblyInactive`.
+    /// The prefix goes before the club rather than after it, because the iOS People tab truncates its two-line caption
+    /// in the middle, so text appended at the end would push the club name into the ellipsis.
+    /// The Clubs tab rows get the prefix too, although their section header already shows the status.
     ///
     /// One `language` sets both the words and the town, so the two cannot disagree (Data#99).
     /// The words come from that language's `.lproj` in this package (`Bundle.photoClubHubDataModuleForLanguage`).
@@ -107,6 +136,9 @@ extension MemberPortfolio { // computed properties related to roles of members i
             organization.fullNameLocalizedTown(for: language)
         } else {
             organization.fullNameTown
+        }
+        if let prefix = organizationStatusPrefix(organization.status, languageBundle: languageBundle) {
+            return "\(roles) \(of2) \(prefix) \(clubTown)"
         }
         return "\(roles) \(of2) \(clubTown)"
     }

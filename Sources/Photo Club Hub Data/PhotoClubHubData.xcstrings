@@ -154,6 +154,23 @@
         }
       }
     },
+    "formerOrganization" : {
+      "comment" : "Placed before the name of a club or museum that is no longer active.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "former"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voormalig"
+          }
+        }
+      }
+    },
     "honorary member" : {
       "comment" : "Relationship status of member within a club.",
       "localizations" : {
@@ -337,6 +354,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buiten scope"
+          }
+        }
+      }
+    },
+    "possiblyFormerOrganization" : {
+      "comment" : "Placed before the name of a club or museum that may no longer be active.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "former (?)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voormalig (?)"
           }
         }
       }

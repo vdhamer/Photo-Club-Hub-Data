@@ -45,8 +45,8 @@ import CoreData // for NSManagedObjectContext
 
     // MARK: - utilities
 
-    // Creates an organization with one member, John Doe.
-    private func member(fullName: String, town: String) -> MemberPortfolio {
+    // Creates a club with one member, John Doe, and returns his membership of it.
+    private func johnDoe(memberOfClub fullName: String, town: String) -> MemberPortfolio {
         let organization = Organization(context: context)
         organization.fullName = fullName
         organization.town = town
@@ -73,7 +73,7 @@ import CoreData // for NSManagedObjectContext
     // MARK: - the tests
 
     @Test("Role string shows the club's town in the given language") func roleStringShowsLocalizedTown() {
-        let member = member(fullName: "Fotoclub Rheinland", town: "Köln") // fictional club
+        let member = johnDoe(memberOfClub: "Fotoclub Rheinland", town: "Köln") // fictional club
         storeLocalizedTown("Keulen", for: member.organization, in: dutch)
         storeLocalizedTown("Cologne", for: member.organization, in: english)
 
@@ -84,23 +84,23 @@ import CoreData // for NSManagedObjectContext
 
     @Test("Role string shows the stored town if there is no LocalizedAddress")
     func roleStringWithoutLocalizedAddressShowsStoredTown() {
-        let member = member(fullName: "Fotogroep Waalre", town: "Aalst")
+        let member = johnDoe(memberOfClub: "Fotogroep Voorbeeld", town: "Utrecht") // fictional club
 
         #expect(member.organization.localizedAddress(for: dutch) == nil)
-        #expect(member.roleWithinClubDescription(language: dutch).hasSuffix(" Fotogroep Waalre (Aalst)"))
+        #expect(member.roleWithinClubDescription(language: dutch).hasSuffix(" Fotogroep Voorbeeld (Utrecht)"))
     }
 
     @Test("Role string shows the stored town instead of Town?") func roleStringWithUnknownTownShowsStoredTown() {
-        let member = member(fullName: "Fotogroep Waalre", town: "Aalst")
+        let member = johnDoe(memberOfClub: "Fotogroep Voorbeeld", town: "Utrecht") // fictional club
         storeLocalizedTown(LocalizedAddress.unknownTown, for: member.organization, in: english)
 
         #expect(member.organization.localizedTown(for: english) == LocalizedAddress.unknownTown)
-        #expect(member.roleWithinClubDescription(language: english).hasSuffix(" Fotogroep Waalre (Aalst)"))
+        #expect(member.roleWithinClubDescription(language: english).hasSuffix(" Fotogroep Voorbeeld (Utrecht)"))
     }
 
     @Test("Role string doesn't append (town) if the name already contains it")
     func roleStringNameContainsTownHasNoSuffix() {
-        let member = member(fullName: "Fotoclub Den Haag", town: "Den Haag") // fictional club
+        let member = johnDoe(memberOfClub: "Fotoclub Den Haag", town: "Den Haag") // fictional club
         storeLocalizedTown("The Hague", for: member.organization, in: english)
 
         #expect(member.roleWithinClubDescription(language: english).hasSuffix(" Fotoclub Den Haag")) // no "(The Hague)"
@@ -109,7 +109,7 @@ import CoreData // for NSManagedObjectContext
     @Test("Role string of a row without organization or photographer is the role description alone")
     func roleStringWithoutOrganization() {
         let orphan = MemberPortfolio(context: context) // relationships are nil, as on a deleted row (#802)
-        let member = member(fullName: "Fotogroep Waalre", town: "Aalst")
+        let member = johnDoe(memberOfClub: "Fotogroep Voorbeeld", town: "Utrecht") // fictional club
 
         #expect(orphan.organization_ == nil && orphan.photographer_ == nil)
         let orphanString = orphan.roleWithinClubDescription(language: dutch) // must not trap
@@ -117,6 +117,56 @@ import CoreData // for NSManagedObjectContext
         let memberString = member.roleWithinClubDescription(language: dutch)
         #expect(memberString.hasPrefix("\(orphanString) ")) // same roles, with " of <club>" appended
         #expect(!orphanString.contains(member.organization.fullName))
+    }
+
+    // MARK: - prefix for an organization that is (possibly) no longer active (Data#115)
+
+    // The prefix as the function under test should look it up, so these tests pass with or without a compiled catalog.
+    private func prefix(_ key: String.LocalizationValue, language: Language?) -> String {
+        let bundle: Bundle = if let language {
+            Bundle.photoClubHubDataModuleForLanguage(language.isoCode)
+        } else {
+            Bundle.photoClubHubDataModule
+        }
+        return String(localized: key, table: "PhotoClubHubData", bundle: bundle)
+    }
+
+    @Test("Role string marks an inactive club before its name", arguments: [true, false])
+    func roleStringMarksInactiveClub(useDutch: Bool) {
+        let language: Language? = useDutch ? dutch : nil
+        let member = johnDoe(memberOfClub: "Fotogroep Voorbeeld", town: "Utrecht") // fictional club
+        member.organization.status_ = OrganizationStatus.inactive.rawValue
+
+        // the prefix belongs to the club name, which ends the line
+        let expected = " \(prefix("formerOrganization", language: language)) Fotogroep Voorbeeld (Utrecht)"
+        #expect(member.roleWithinClubDescription(language: language).hasSuffix(expected))
+    }
+
+    @Test("Role string marks a possibly inactive club before its name, in English and Dutch")
+    func roleStringMarksPossiblyInactiveClub() {
+        let member = johnDoe(memberOfClub: "Fotoclub Rheinland", town: "Köln") // fictional possibly inactive club
+        storeLocalizedTown("Keulen", for: member.organization, in: dutch)
+        storeLocalizedTown("Cologne", for: member.organization, in: english)
+        member.organization.status_ = OrganizationStatus.possiblyInactive.rawValue
+
+        let dutchPrefix = prefix("possiblyFormerOrganization", language: dutch)
+        let englishPrefix = prefix("possiblyFormerOrganization", language: english)
+        #expect(member.roleWithinClubDescription(language: dutch)
+                    .hasSuffix(" \(dutchPrefix) Fotoclub Rheinland (Keulen)"))
+        #expect(member.roleWithinClubDescription(language: english)
+                    .hasSuffix(" \(englishPrefix) Fotoclub Rheinland (Cologne)"))
+    }
+
+    @Test("Role string has no prefix for an active or out-of-scope club",
+          arguments: [OrganizationStatus.active, .rejected])
+    func roleStringWithoutPrefix(status: OrganizationStatus) {
+        let member = johnDoe(memberOfClub: "Fotogroep Voorbeeld", town: "Utrecht") // fictional club
+        let unmarked = member.roleWithinClubDescription(language: dutch)
+        member.organization.status_ = status.rawValue
+
+        #expect(member.roleWithinClubDescription(language: dutch) == unmarked)
+        #expect(!unmarked.contains(prefix("formerOrganization", language: dutch)))
+        #expect(!unmarked.contains(prefix("possiblyFormerOrganization", language: dutch)))
     }
 
 }
