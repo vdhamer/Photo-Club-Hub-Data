@@ -87,16 +87,19 @@ extension Organization {
     /// stored `town` or the localized one, so "Fotomuseum Den Haag" gets no suffix in any language (Data#88).
     /// The town comes from `localizedTown(for:)`, with the stored `town` standing in when that gives the
     /// "Town?" placeholder, so a club header or page title never shows the placeholder.
+    /// A town ending in a parenthesized part loses those parentheses, so they don't nest (Data#118).
     ///
-    /// | `fullName`          | `town`   | localized town   | Returns                    |
-    /// |---------------------|----------|------------------|----------------------------|
-    /// | Museum Ludwig       | Köln     | Keulen (nl)      | Museum Ludwig (Keulen)     |
-    /// | Museum Ludwig       | Köln     | Cologne (en)     | Museum Ludwig (Cologne)    |
-    /// | Fotomuseum Den Haag | Den Haag | The Hague (en)   | Fotomuseum Den Haag        |
-    /// | Museum Cologne      | Köln     | Cologne (en)     | Museum Cologne             |
-    /// | Museum Cologne      | Köln     | Keulen (nl)      | Museum Cologne (Keulen)    |
-    /// | Fotogroep Waalre    | Aalst    | no row yet       | Fotogroep Waalre (Aalst)   |
-    /// | Fotogroep Waalre    | Aalst    | "Town?"          | Fotogroep Waalre (Aalst)   |
+    /// | `fullName`          | `town`    | localized town    | Returns                               |
+    /// |---------------------|-----------|-------------------|---------------------------------------|
+    /// | Museum Ludwig       | Köln      | Keulen (nl)       | Museum Ludwig (Keulen)                |
+    /// | Museum Ludwig       | Köln      | Cologne (en)      | Museum Ludwig (Cologne)               |
+    /// | Fotomuseum Den Haag | Den Haag  | The Hague (en)    | Fotomuseum Den Haag                   |
+    /// | Museum Cologne      | Köln      | Cologne (en)      | Museum Cologne                        |
+    /// | Museum Cologne      | Köln      | Keulen (nl)       | Museum Cologne (Keulen)               |
+    /// | Fotogroep Waalre    | Aalst     | no row yet        | Fotogroep Waalre (Aalst)              |
+    /// | Fotogroep Waalre    | Aalst     | "Town?"           | Fotogroep Waalre (Aalst)              |
+    /// | Shooters Fotoclub   | Beuningen | Beuningen (Gld)   | Shooters Fotoclub (Beuningen Gld)     |
+    /// | Shooters Fotoclub   | Beuningen | Beuningen (Gld) X | Shooters Fotoclub (Beuningen (Gld) X) |
     ///
     /// Each row is covered by a test in OrganizationTest.
     /// Unlike `fullNameTown`, this is not an identity: it changes with the language and with geocoding.
@@ -106,7 +109,18 @@ extension Organization {
         if fullNameContains(town: town) || fullNameContains(town: shownTown) {
             return fullName
         }
-        return "\(fullName) (\(shownTown))"
+        return "\(fullName) (\(Self.townWithoutQualifierParentheses(shownTown)))"
+    }
+
+    /// "Beuningen (Gld)" becomes "Beuningen Gld", so that it can be presented inside parentheses
+    /// without parenthesis nesting (Data#118).
+    /// Left as it is: a town without a final " (…)", with empty parentheses, or with parentheses inside them.
+    private static func townWithoutQualifierParentheses(_ town: String) -> String {
+        guard town.hasSuffix(")"), let open = town.lastIndex(of: "("), open > town.startIndex,
+              town[town.index(before: open)] == " " else { return town }
+        let qualifier = town[town.index(after: open)..<town.index(before: town.endIndex)]
+        guard !qualifier.isEmpty, !qualifier.contains("("), !qualifier.contains(")") else { return town }
+        return String(town[..<open]) + qualifier // "Beuningen " + "Gld"
     }
 
     // Whether `fullName` already names `town`, so that appending " (town)" would repeat it.

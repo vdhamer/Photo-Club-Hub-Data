@@ -56,6 +56,9 @@ BEHAVIOR
 * __The role line marks a club that is (possibly) no longer active (Data#115).__
 `MemberPortfolio.roleWithinClubDescription(language:)` puts "former" before the name of an `inactive` organization and "former (?)" before a `possiblyInactive` one, in Dutch "voormalig" and "voormalig (?)": "Secretary and member of former (?) Fotogroep Voorbeeld (Utrecht)". The prefix goes before the club, because the iOS People tab truncates its two-line caption in the middle, and text added at the end would push the club name out of sight. The same line appears on the iOS Clubs tab, whose section header already shows the status, and on the website's Expertise pages. Active and out-of-scope organizations get no prefix. The apps need no code change. Today no flagged club has members, so nothing visible changes yet.
 
+* __No nested parentheses when the town has its own (Data#118).__
+When the town after a club's name ends in a part in parentheses, which Apple's geocoder adds to towns that share a name, `Organization.fullNameLocalizedTown(for:)` drops those parentheses and keeps the text: "Shooters Fotoclub (Beuningen Gld)", not "Shooters Fotoclub (Beuningen (Gld))". This shows in the iOS Clubs tab headers and in the role line, so also in the People tab captions and on the website's Expertise pages. A town shown on its own keeps Apple's form, and so does `fullNameTown`, the Clubs tab's section identity. The apps need no code change.
+
 * __`OrganizationStatus.rejected` has a label: "Out of scope", in Dutch "Buiten scope" (Data#128).__
 `displayNameForAppUI` and `displayNameForHTML(languageBundle:)` returned `nil` for it, because out-of-scope organizations never reached a screen. Since vdhamer/Photo-Club-Hub#914 a Settings switch shows them on the iOS Maps and Clubs tabs, and the label explains their muted marker. Only `.active` still returns `nil`. The iOS app's `InactiveTraitTest` assumes that only inactive statuses have a label, so it needs updating when the app resolves this release.
 
@@ -63,6 +66,7 @@ TESTS
 
 * `OrganizationStatusTest` expects the new label in English and Dutch.
 * `MemberPortfolioRolesTests` checks the prefix for inactive and possibly inactive clubs, in English, Dutch and the system language, and its absence for active and out-of-scope clubs.
+* `OrganizationTest` checks that a town's final parenthesized qualifier is flattened, and that other parentheses are left as they are.
 * New fixture `luSpecificTest.level1.json` (Level 1) contains the `luSpecific` key path, so `scripts/check-fixture-coverage.py` stays green. No test reads it yet.
 
 ---------------------------------------------------------------------------

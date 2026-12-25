@@ -153,6 +153,29 @@ import CoreData // for NSManagedObjectContext
         #expect(club.fullNameLocalizedTown(for: english) == "\(club.fullName) (Aalst)")
     }
 
+    @Test("fullNameLocalizedTown() doesn't nest the parentheses of a town that has its own (Data#118)")
+    func townQualifierFlattened() throws {
+        let club = Organization(context: context)
+        club.fullName = "Shooters Fotoclub"
+        club.town = "Beuningen"
+        storeLocalizedTown("Beuningen (Gld)", for: club, in: dutch)
+
+        #expect(club.fullNameLocalizedTown(for: dutch) == "Shooters Fotoclub (Beuningen Gld)")
+        #expect(club.fullNameTown == "Shooters Fotoclub (Beuningen)") // the identity form keeps the stored town
+    }
+
+    @Test("fullNameLocalizedTown() keeps parentheses that aren't a final qualifier (Data#118)")
+    func otherTownParenthesesKept() throws {
+        let club = Organization(context: context)
+        club.fullName = "Shooters Fotoclub"
+        club.town = "Beuningen"
+        storeLocalizedTown("Beuningen (Gld) X", for: club, in: dutch)
+        storeLocalizedTown("Beuningen ()", for: club, in: english)
+
+        #expect(club.fullNameLocalizedTown(for: dutch) == "Shooters Fotoclub (Beuningen (Gld) X)")
+        #expect(club.fullNameLocalizedTown(for: english) == "Shooters Fotoclub (Beuningen ())")
+    }
+
     // MARK: - plain typography (Data#100)
 
     @Test("A name with a curly apostrophe gets no suffix for its town written with a plain one")
