@@ -40,15 +40,22 @@ public enum OrganizationStatus: String, CaseIterable, Sendable {
  The inactive vs possiblyInactive distinction can be used for variants in wording (see below).
  */
 
-/// Localized labels for `OrganizationStatus`, in the same two variants as for `MemberStatus`.
+/// Localized labels for `OrganizationStatus`, in the same variants as for `MemberStatus`.
 extension OrganizationStatus {
-    /// The line to show below an organization's town, in the system locale. nil means no line, because the
+    /// The line to show below an organization's town, in the user's UI language. nil means no line, because the
     /// organization is shown normally (`active`).
-    public var displayNameForAppUI: String? { displayNameForHTML(languageBundle: .photoClubHubDataModule) }
+    public var displayNameInUILanguage: String? { displayName(languageBundle: .photoClubHubDataModule) }
 
-    /// The same label as `displayNameForAppUI`, in the language of the supplied bundle.
-    /// - Parameter languageBundle: typically from `Bundle.photoClubHubDataModuleForLanguage(_:)`.
-    public func displayNameForHTML(languageBundle: Bundle) -> String? { // expect name to change soon (#117)
+    /// The same label as `displayNameInUILanguage`, in the given language.
+    /// - Parameter language: The language of the label, regardless of the system locale.
+    public func displayName(language: Language) -> String? {
+        displayName(languageBundle: Bundle.photoClubHubDataModuleForLanguage(language.isoCode))
+    }
+
+    /// The same label, in the language of the supplied bundle.
+    /// Internal, for the same reason as `MemberRole.displayName(languageBundle:)`.
+    /// - Parameter languageBundle: The whole package bundle, or a language's `.lproj` sub-bundle.
+    func displayName(languageBundle: Bundle) -> String? {
         switch self {
         case .active:
             return nil

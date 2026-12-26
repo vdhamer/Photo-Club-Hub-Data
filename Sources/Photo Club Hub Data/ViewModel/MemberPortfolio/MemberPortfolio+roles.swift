@@ -27,11 +27,11 @@ extension MemberPortfolio { // computed properties related to roles of members i
                                   comment: "To generate strings like \"secretary and admin\"")
 
         if photographer_?.isDeceased ?? false { // deceased? photographer_ is nil on a deleted row (#802)
-            prefixList.append(MemberStatus.deceased.displayNameForHTML(languageBundle: languageBundle))
+            prefixList.append(MemberStatus.deceased.displayName(languageBundle: languageBundle))
         }
 
         if isFormerMember && !isHonoraryMember { // former?
-            prefixList.append(MemberStatus.former.displayNameForHTML(languageBundle: languageBundle))
+            prefixList.append(MemberStatus.former.displayName(languageBundle: languageBundle))
         }
 
         let suffixList = activeRolesList(languageBundle: languageBundle)
@@ -48,12 +48,12 @@ extension MemberPortfolio { // computed properties related to roles of members i
     private func activeRolesList(languageBundle: Bundle) -> [String] {
         var roles = [String]()
 
-        if isChairman { roles.append(MemberRole.chairman.displayNameForHTML(languageBundle: languageBundle)) }
-        if isViceChairman { roles.append(MemberRole.viceChairman.displayNameForHTML(languageBundle: languageBundle)) }
-        if isTreasurer { roles.append(MemberRole.treasurer.displayNameForHTML(languageBundle: languageBundle)) }
-        if isSecretary { roles.append(MemberRole.secretary.displayNameForHTML(languageBundle: languageBundle)) }
-        if isAdmin { roles.append(MemberRole.admin.displayNameForHTML(languageBundle: languageBundle)) }
-        if isOther { roles.append(MemberRole.other.displayNameForHTML(languageBundle: languageBundle)) }
+        if isChairman { roles.append(MemberRole.chairman.displayName(languageBundle: languageBundle)) }
+        if isViceChairman { roles.append(MemberRole.viceChairman.displayName(languageBundle: languageBundle)) }
+        if isTreasurer { roles.append(MemberRole.treasurer.displayName(languageBundle: languageBundle)) }
+        if isSecretary { roles.append(MemberRole.secretary.displayName(languageBundle: languageBundle)) }
+        if isAdmin { roles.append(MemberRole.admin.displayName(languageBundle: languageBundle)) }
+        if isOther { roles.append(MemberRole.other.displayName(languageBundle: languageBundle)) }
 
         return roles
     }
@@ -65,18 +65,18 @@ extension MemberPortfolio { // computed properties related to roles of members i
     /// - Parameter languageBundle: The bundle used to resolve localized strings.
     private func membershipStatusLabel(languageBundle: Bundle) -> String {
         if isProspectiveMember {
-            return MemberStatus.prospective.displayNameForHTML(languageBundle: languageBundle)
+            return MemberStatus.prospective.displayName(languageBundle: languageBundle)
         }
 
         if isHonoraryMember {
-            return MemberStatus.honorary.displayNameForHTML(languageBundle: languageBundle)
+            return MemberStatus.honorary.displayName(languageBundle: languageBundle)
         }
 
         if isMentor {
-            return MemberStatus.coach.displayNameForHTML(languageBundle: languageBundle)
+            return MemberStatus.coach.displayName(languageBundle: languageBundle)
         }
 
-        return MemberStatus.current.displayNameForHTML(languageBundle: languageBundle)
+        return MemberStatus.current.displayName(languageBundle: languageBundle)
     }
 
     /// Returns the localized word placed before the name of an organization that is (possibly) no longer active,

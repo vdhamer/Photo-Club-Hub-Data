@@ -14,7 +14,7 @@ import Foundation // for Bundle
 ///
 /// A member can have zero or more roles within one club simultaneously (e.g. Vice-chairman and Admin).
 /// - The enum's `rawValue` serves as a  stable identifier.
-/// - Use`displayName` for localized presentation.
+/// - Use `displayNameInUILanguage` or `displayName(language:)` for localized presentation.
 public enum MemberRole: String {
     /// Site administrator responsible for managing the club website.
     case admin
@@ -32,25 +32,28 @@ public enum MemberRole: String {
 
 /// Localized display names for `MemberRole`.
 ///
-/// Two variants are provided so a role can be rendered either in the system locale
-/// (for normal app UI) or in a caller-supplied bundle (for generating multilingual HTML
-/// pages, where each page needs its own language regardless of the system locale).
+/// The variants differ in which language they use: the user's UI language, or one the caller passes in,
+/// such as a page language of a multilingual website, independent of the system locale.
 extension MemberRole {
-    /// The role's localized display name in the system locale. Set using e.g. Settings or `Edit Scheme...`.
-    ///
-    /// Resolves strings against the `PhotoClubHubData` table in the package's own
-    /// resource bundle. Use this for in-app UI; use `displayName(bundle:)` when generating
-    /// content for a specific target language.
-    public var displayNameForAppUI: String { displayNameForHTML(languageBundle: .photoClubHubDataModule) }
+    /// The role's localized display name in the user's UI language. Set using e.g. Settings or `Edit Scheme...`.
+    public var displayNameInUILanguage: String {
+        displayName(languageBundle: .photoClubHubDataModule)
+    }
+
+    /// The role's localized display name in the given language.
+    /// - Parameter language: The language of the name, regardless of the system locale.
+    public func displayName(language: Language) -> String {
+        displayName(languageBundle: Bundle.photoClubHubDataModuleForLanguage(language.isoCode))
+    }
 
     /// The role's localized display name in the language of the supplied bundle.
     ///
-    /// Pass a language-specific `.lproj` sub-bundle (typically obtained via
-    /// `Bundle.photoClubHubDataModuleForLanguage(_:)`) to render the role in a chosen
-    /// language rather than the system locale.
-    /// - Parameter bundle: The bundle to resolve `PhotoClubHubData` strings against.
-    /// - Returns: The role's localized display name.
-    public func displayNameForHTML(languageBundle: Bundle) -> String {
+    /// Internal, so that an app has one way to choose a language: passing a `Language`. The package's own role line
+    /// needs the bundle, because without a `Language` it resolves against the whole package bundle
+    /// (`roleWithinClubDescription(language: nil)`).
+    /// - Parameter languageBundle: The bundle to resolve `PhotoClubHubData` strings against: the whole package
+    ///   bundle, or a language's `.lproj` sub-bundle from `Bundle.photoClubHubDataModuleForLanguage(_:)`.
+    func displayName(languageBundle: Bundle) -> String {
         switch self {
         case .admin:
             return String(localized: "admin",
@@ -95,18 +98,18 @@ extension MemberRole: CaseIterable, Identifiable, Codable {
     /// Stable, locale-independent identifier using the enum's `rawValue`.
     ///
     /// Safe to persist or send over the wire: it does not change when the user's
-    /// locale changes, unlike `displayNameForAppUI`.
+    /// locale changes, unlike `displayNameInUILanguage`.
     public var id: String { rawValue }
 }
 
 /// Ordering for `MemberRole`, used (in iOS app) when rendering sorted lists of roles.
 ///
-/// Roles are compared by their localized `displayNameForAppUI` rather than by `rawValue`,
+/// Roles are compared by their localized `displayNameInUILanguage` rather than by `rawValue`,
 /// so a sorted list reads naturally in the user's current language. Note that this
 /// means the sort order is locale-dependent and not stable across languages.
 extension MemberRole: Comparable {
     public static func < (lhs: MemberRole, rhs: MemberRole) -> Bool {
-        return lhs.displayNameForAppUI < rhs.displayNameForAppUI
+        return lhs.displayNameInUILanguage < rhs.displayNameInUILanguage
     }
 }
 
@@ -116,7 +119,7 @@ extension MemberRole: Comparable {
 ///
 /// A member can have zero or more statusses concurrently.
 /// - The enum's `rawValue` serves as a  stable identifier.
-/// - Use`displayName` for localized presentation.
+/// - Use `displayNameInUILanguage` or `displayName(language:)` for localized presentation.
 public enum MemberStatus: String {
     /// Photography coaches may guide the club in certain projects
     case coach
@@ -134,25 +137,22 @@ public enum MemberStatus: String {
 
 /// Localized display names for `MemberStatus`.
 ///
-/// Two variants are provided so a status can be rendered either in the system locale
-/// (for normal app UI) or in a caller-supplied bundle (for generating multilingual HTML
-/// pages, where each page needs its own language regardless of the system locale).
+/// The variants differ in which language they use, as for `MemberRole`.
 extension MemberStatus {
-    /// The status's localized display name in the system locale. Set using e.g. Settings or `Edit Scheme...`.
-    ///
-    /// Resolves strings against the `PhotoClubHubData` table in the package's own resource bundle.
-    /// Use this for in-app UI.
-    /// Use `displayNameForHTML(languageBundle:)` when generating content for a specific target language.
-    public var displayNameForAppUI: String { displayNameForHTML(languageBundle: .photoClubHubDataModule) }
+    /// The status's localized display name in the user's UI language. Set using e.g. Settings or `Edit Scheme...`.
+    public var displayNameInUILanguage: String { displayName(languageBundle: .photoClubHubDataModule) }
+
+    /// The status's localized display name in the given language.
+    /// - Parameter language: The language of the name, regardless of the system locale.
+    public func displayName(language: Language) -> String {
+        displayName(languageBundle: Bundle.photoClubHubDataModuleForLanguage(language.isoCode))
+    }
 
     /// The status's localized display name in the language of the supplied bundle.
     ///
-    /// Pass a language-specific `.lproj` sub-bundle (typically obtained via
-    /// `Bundle.photoClubHubDataModuleForLanguage(_:)`) to render the status in a chosen
-    /// language rather than the system locale.
-    /// - Parameter languageBundle: The bundle to resolve `PhotoClubHubData` strings against.
-    /// - Returns: The status's localized display name.
-    public func displayNameForHTML(languageBundle: Bundle) -> String {
+    /// Internal, for the same reason as `MemberRole.displayName(languageBundle:)`.
+    /// - Parameter languageBundle: The whole package bundle, or a language's `.lproj` sub-bundle.
+    func displayName(languageBundle: Bundle) -> String {
         switch self {
         case .coach:
             return String(localized: "external coach",
@@ -197,18 +197,18 @@ extension MemberStatus: CaseIterable, Identifiable, Codable {
     /// Stable, locale-independent identifier using the enum's `rawValue`.
     ///
     /// Safe to persist or send over the wire: it does not change when the user's
-    /// locale changes, unlike `displayNameForAppUI`.
+    /// locale changes, unlike `displayNameInUILanguage`.
     public var id: String { rawValue }
 }
 
 /// Ordering for `MemberStatus`, used (in iOS app) when rendering sorted lists of statuses.
 ///
-/// Statuses are compared by their localized `displayNameForAppUI` rather than by `rawValue`,
+/// Statuses are compared by their localized `displayNameInUILanguage` rather than by `rawValue`,
 /// so a sorted list reads naturally in the user's current language. Note that this
 /// means the sort order is locale-dependent and not stable across languages.
 extension MemberStatus: Comparable {
     public static func < (lhs: MemberStatus, rhs: MemberStatus) -> Bool {
-        return lhs.displayNameForAppUI < rhs.displayNameForAppUI
+        return lhs.displayNameInUILanguage < rhs.displayNameInUILanguage
     }
 }
 

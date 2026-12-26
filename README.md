@@ -120,7 +120,7 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
 
 **A Level 1 organization that may have stopped stays in its file, with a status** (Data#91, Data#116).
 
-- **Four values.** A log entry's `"status"` is `"rejected"` (not in scope, such as an art circle listed only so the club-list generator recognizes it), `"active"`, `"inactive"` (a source confirms it) or `"possiblyInactive"` (assumed, not confirmed). In Swift this is `OrganizationStatus`, whose `displayNameForAppUI` gives the label for the two inactive values.
+- **Four values.** A log entry's `"status"` is `"rejected"` (not in scope, such as an art circle listed only so the club-list generator recognizes it), `"active"`, `"inactive"` (a source confirms it) or `"possiblyInactive"` (assumed, not confirmed). In Swift this is `OrganizationStatus`, whose `displayNameInUILanguage` gives the label for the two inactive values.
 - **The logbook sets it.** The `logbook` is stored an array of `LogEntry` rows, and the last entry that has `"status"` sets `Organization.status`. The array order (rather than `date`) decides. Without such an entry the organization is `active`, and an entry with `"active"` brings it back.
 - **Only Level 1 can set it** (Data#92), so a club's own Level 2 file, which nobody may be maintaining any more, can't overrule it.
 - **Apps can filter it themselves** by adding a predicate to their own fetches: `Organization.activePredicate` for what they show by default, `Organization.inScopePredicate` (everything except `rejected`) when the user asks to see inactive organizations too, and the same pair for portfolios, `MemberPortfolio.activeOrganizationPredicate` and `MemberPortfolio.inScopeOrganizationPredicate`.

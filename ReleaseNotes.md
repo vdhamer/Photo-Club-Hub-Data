@@ -51,6 +51,9 @@ API
 * __`MemberPortfolio.roleDescriptionOfClubTown(language:)` is renamed `roleWithinClubDescription(language:)` (Data#141).__
 The string describes the photographer's role within one club, which the club's name and town identify, as in "Lid van Fotogroep de Gender (Eindhoven)". It doesn't describe the club or the town. Behavior is unchanged. Removing a public name is strictly speaking a MAJOR change, but the only current consumers are the two apps, and each changes its callers when it resolves this release: the iOS app's two in `MemberPortfolioRow.swift` and `DualImageWithCaptionAndControls.swift`, and the HTML app's one in `ExpertisePage.swift`. So it is treated as MINOR, as Data#39 and Data#99 were in 3.9.0.
 
+* __The localized names of `MemberRole`, `MemberStatus` and `OrganizationStatus` are renamed after their language, not their caller (Data#142).__
+`displayNameForAppUI` becomes `displayNameInUILanguage`, and `displayNameForHTML(languageBundle:)` becomes `displayName(language:)`, which takes a `Language` and finds that language's bundle itself. The names don't change. The bundle variant is no longer public. Treated as MINOR, as with Data#141. Each app changes its callers when it resolves this release. In the iOS app these are `PhotographersTextInfo.swift`, `RoleIconView.swift` (twice), `MapsViewInfo.swift`, `MemberListSectionHeader.swift`, the test `InactiveTraitTest.swift` (twice, once in a comment) and a comment in `MapMarkerAppearance.swift`. In the HTML app they are three calls in `Members+makeMemberRow.swift` and one in `ExpertisePage.swift`, which then pass the page's `Language` instead of a bundle.
+
 BEHAVIOR
 
 * __The role line marks a club that is (possibly) no longer active (Data#115).__
@@ -65,6 +68,7 @@ When the town after a club's name ends in a part in parentheses, which Apple's g
 TESTS
 
 * `OrganizationStatusTest` expects the new label in English and Dutch.
+* `OrganizationStatusTest` reads the labels through `displayName(language:)`, so it also covers how that function finds the language's bundle.
 * `MemberPortfolioRolesTests` checks the prefix for inactive and possibly inactive clubs, in English, Dutch and the system language, and its absence for active and out-of-scope clubs.
 * `OrganizationTest` checks that a town's final parenthesized qualifier is flattened, and that other parentheses are left as they are.
 * New fixture `luSpecificTest.level1.json` (Level 1) contains the `luSpecific` key path, so `scripts/check-fixture-coverage.py` stays green. No test reads it yet.
