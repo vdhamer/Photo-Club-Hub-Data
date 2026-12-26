@@ -63,7 +63,7 @@ BEHAVIOR
 When the town after a club's name ends in a part in parentheses, which Apple's geocoder adds to towns that share a name, `Organization.fullNameLocalizedTown(for:)` drops those parentheses and keeps the text: "Shooters Fotoclub (Beuningen Gld)", not "Shooters Fotoclub (Beuningen (Gld))". This shows in the iOS Clubs tab headers and in the role line, so also in the People tab captions and on the website's Expertise pages. A town shown on its own keeps Apple's form, and so does `fullNameTown`, the Clubs tab's section identity. The apps need no code change.
 
 * __`OrganizationStatus.rejected` has a label: "Out of scope", in Dutch "Buiten scope" (Data#128).__
-`displayNameForAppUI` and `displayNameForHTML(languageBundle:)` returned `nil` for it, because out-of-scope organizations never reached a screen. Since vdhamer/Photo-Club-Hub#914 a Settings switch shows them on the iOS Maps and Clubs tabs, and the label explains their muted marker. Only `.active` still returns `nil`. The iOS app's `InactiveTraitTest` assumes that only inactive statuses have a label, so it needs updating when the app resolves this release.
+`displayNameInUILanguage` and `displayName(language:)`, called `displayNameForAppUI` and `displayNameForHTML(languageBundle:)` until Data#142, returned `nil` for it, because out-of-scope organizations never reached a screen. Since vdhamer/Photo-Club-Hub#914 a Settings switch shows them on the iOS Maps and Clubs tabs, and the label explains their muted marker. Only `.active` still returns `nil`. The iOS app's `InactiveTraitTest` assumes that only inactive statuses have a label, so it needs updating when the app resolves this release.
 
 TESTS
 
