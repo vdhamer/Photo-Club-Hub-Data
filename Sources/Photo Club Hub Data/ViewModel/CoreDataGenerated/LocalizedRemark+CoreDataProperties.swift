@@ -22,6 +22,8 @@ extension LocalizedRemark {
     // Not read or written yet. Reserved for pruning: marks a remark whose language neither of the organization's
     // files (Level 1, its own Level 2) listed during a load, for the sweep that Data#39 describes.
     @NSManaged nonisolated public var obsolete: Bool
+    // Which level's file supplied this remark (a DataSourceLevel raw value; -1 is none yet), see Organization (Data#122).
+    @NSManaged nonisolated public var sourceLevel: Int16
     @NSManaged nonisolated public var language_: Language?
     @NSManaged nonisolated public var organization_: Organization?
 
