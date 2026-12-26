@@ -19,18 +19,18 @@
             },
             "optional": {
                 "isTemplate": true,
-                "website": "https://www.TemplateMax.nl",
+                "website": "https://www.rotterdam.nl/stadhuis",
                 "badWebsites": [ "https://www.old-hijacked-TemplateMax.nl", "https://www.TemplateMax-for-sale.nl" ],
-                "wikipedia": "https://en.wikipedia.org/wiki/Rotterdam_City_Hall",
+                "wikipedia": "https://en.wikipedia.org/wiki/Rotterdam",
                 "level2URL": "https://raw.githubusercontent.com/vdhamer/Photo-Club-Hub/refs/heads/main/JSON/TemplateMax.level2.json",
                 "remark": [
                     {
                         "language": "EN",
-                        "value": "A remark here about the club can be overruled by a remark in the club's level2.json file."
+                        "value": "A club with a Level 2 file can repeat this remark there. Keep both texts the same: if they differ, the app shows the Level 2 text."
                     },
                     {
                         "language": "NL",
-                        "value": "Deze clubbeschrijving kan overschreven worden door een remark-veld in het level2.json-bestand van de club."
+                        "value": "Een club met een level2.json-bestand kan deze beschrijving daar herhalen. Houd beide teksten gelijk: verschillen ze, dan toont de app de tekst uit het Level 2-bestand."
                     }
                 ],
                 "logbook": [

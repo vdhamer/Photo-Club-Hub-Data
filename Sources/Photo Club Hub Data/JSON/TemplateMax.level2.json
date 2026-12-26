@@ -17,11 +17,11 @@
                 "remark": [
                     {
                         "language": "EN",
-                        "value": "A remark here about the club will overrule any remark provided in the club's level1.json entry."
+                        "value": "A club with a Level 2 file can repeat this remark there. Keep both texts the same: if they differ, the app shows the Level 2 text."
                     },
                     {
                         "language": "NL",
-                        "value": "Deze beschrijving van de club overschrijft een beschrijving in de level1.json-gegevens van de club."
+                        "value": "Een club met een level2.json-bestand kan deze beschrijving daar herhalen. Houd beide teksten gelijk: verschillen ze, dan toont de app de tekst uit het Level 2-bestand."
                     }
                 ],
                 "maintainerEmail": "admin@TemplateMax.nl",
