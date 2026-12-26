@@ -1,88 +1,88 @@
 {
   "entitiesPositions" : {
-    "Level1" : [
+    "Level2" : [
       -30,
-      461
-    ],
-    "PhotographerKeyword" : [
-      136,
-      810
-    ],
-    "Expertise" : [
-      -137.035000000001,
-      600.9700000000003
-    ],
-    "MemberPortfolio" : [
-      404,
-      725
-    ],
-    "Organization" : [
-      948,
-      505
-    ],
-    "Photographer" : [
-      128,
-      601
-    ],
-    "PhotographerExpertise" : [
-      126.96499999999901,
-      838.9700000000003
-    ],
-    "Level3" : [
-      -30,
-      504
-    ],
-    "OrganizationType" : [
-      949,
-      395
-    ],
-    "LocalizedKeyword" : [
-      -125,
-      787
-    ],
-    "LocalizedDescription" : [
-      981,
-      688
-    ],
-    "Canvas...Position" : [
-      -308.035000000001,
-      309.97000000000025
-    ],
-    "LocalizedAddress" : [
-      678.964999999999,
-      746.9700000000003
-    ],
-    "Level0" : [
-      -30,
-      439
-    ],
-    "LocalizedExpertise" : [
-      -140.035000000001,
-      794.9700000000003
-    ],
-    "LocalizedRemark" : [
-      680,
-      627
-    ],
-    "Language" : [
-      405,
-      442
+      483
     ],
     "Keyword" : [
       -121,
       556
     ],
+    "Level0" : [
+      -30,
+      439
+    ],
+    "LocalizedRemark" : [
+      680,
+      627
+    ],
+    "OrganizationType" : [
+      949,
+      392.53086419753083
+    ],
+    "Language" : [
+      405,
+      442
+    ],
+    "LocalizedDescription" : [
+      981,
+      688
+    ],
+    "LocalizedExpertise" : [
+      -140.035000000001,
+      794.9700000000003
+    ],
     "LogEntry" : [
       946.964999999999,
-      937.9700000000003
+      1035.5008641975296
     ],
-    "Level2" : [
+    "MemberPortfolio" : [
+      404,
+      725
+    ],
+    "Level3" : [
       -30,
-      483
+      504
+    ],
+    "Organization" : [
+      948,
+      493.88888888888874
+    ],
+    "PhotographerKeyword" : [
+      136,
+      810
+    ],
+    "Canvas...Position" : [
+      -312.10907407407586,
+      294.0193827160507
+    ],
+    "Expertise" : [
+      -137.035000000001,
+      600.9700000000003
+    ],
+    "Level1" : [
+      -30,
+      461
+    ],
+    "Photographer" : [
+      128,
+      601
+    ],
+    "LocalizedKeyword" : [
+      -125,
+      787
+    ],
+    "LocalizedAddress" : [
+      677.7304320987645,
+      766.7230864197531
+    ],
+    "PhotographerExpertise" : [
+      126.96499999999901,
+      838.9700000000003
     ]
   },
   "information" : {
-    "selectedModelKey" : "Photo_Club_Hub_3_11_0.xcdatamodel",
+    "selectedModelKey" : "Photo_Club_Hub_3_12_0.xcdatamodel",
     "currentColorMode" : "configurations"
   }
 }
