@@ -12,11 +12,11 @@
             "remark": [
                 {
                     "language": "EN",
-                    "value": "The club is named after its home town Waalre, near Eindhoven."
+                    "value": "Members with a shared interest, such as architecture, portrait or nature, form a theme group with a mentor."
                 },
                 {
                     "language": "NL",
-                    "value": "Fotogroep Waalre vergadert en exposeert in het gemeentehuis van Waalre."
+                    "value": "Leden met een gedeelde interesse, zoals architectuur, portret of natuur, vormen een themagroep met een mentor."
                 }
             ],
             "nlSpecific": {"fotobondNumber": 1634}
@@ -524,7 +524,7 @@
                 "familyName": "Wielders"
             },
             "optional": {
-                "website": "http://www.m3w.nl/",
+                "website": "https://www.m3w.nl",
                 "level3URL": "https://www.vdhamer.com/fgWaalre/Mariet_Wielders/",
                 "status": {"isFormerMember": true}
             }
