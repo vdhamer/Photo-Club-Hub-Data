@@ -46,6 +46,9 @@ Luxembourg is the third country: 38 records in one file without regions, include
 * `luSpecific` (Level 1, new key)
 The 27 FLPA clubs in `clubsLU` carry `"luSpecific": { "flpaMember": true }` (Data#136). FLPA has no club numbers, so the key is a flag, and a club outside the FLPA leaves it out. No code in this package or the apps reads it yet; the review pages use it to color the Luxembourg pins. Both Level 1 guides in the iOS repo describe it.
 
+* `fcVeghel`, `fegGemert`, `fgOirschot`, `fgWaalre`, `TemplateMax` (Level 2) and `TemplateMax` (Level 1)
+Where a club's Level 1 and Level 2 files disagreed, they now hold the same values (Data#122). The four real clubs' Level 2 remarks take the shorter Level 1 text, so users now see that text. The template club gets one website, Wikipedia link and remark in both files. Mariet's website in `fgWaalre` becomes `https://www.m3w.nl`, as in `fgDeGender`.
+
 API
 
 * __`MemberPortfolio.roleDescriptionOfClubTown(language:)` is renamed `roleWithinClubDescription(language:)` (Data#141).__
@@ -65,6 +68,14 @@ When the town after a club's name ends in a part in parentheses, which Apple's g
 * __`OrganizationStatus.rejected` has a label: "Out of scope", in Dutch "Buiten scope" (Data#128).__
 `displayNameInUILanguage` and `displayName(language:)`, called `displayNameForAppUI` and `displayNameForHTML(languageBundle:)` until Data#142, returned `nil` for it, because out-of-scope organizations never reached a screen. Since vdhamer/Photo-Club-Hub#914 a Settings switch shows them on the iOS Maps and Clubs tabs, and the label explains their muted marker. Only `.active` still returns `nil`. The iOS app's `InactiveTraitTest` assumes that only inactive statuses have a label, so it needs updating when the app resolves this release.
 
+* __Loading the same JSON again saves nothing (Data#122).__
+Two causes made every launch save data that hadn't changed, and the app merged each save into its viewContext on the main thread (vdhamer/Photo-Club-Hub#905). `MemberPortfolio` rewrote every membership with its old values, because its update helpers took the properties `inout`, which always calls the setter. And for a club with a Level 2 file, Level 1 wrote its website, Wikipedia link and remarks, and the club's Level 2 loader then wrote its own back. Now each field that both levels can supply (website, Wikipedia link, `maintainerEmail`, Fotobond number, coordinates, and each remark per language) records which level's file holds it. A higher level wins, so Level 2 still beats Level 1: once its file supplies a field, Level 1 leaves that field alone, and a Debug build stops if the two files disagree, so that they are made to agree. A field that only Level 1 supplies stays Level 1's, so an edit in the Level 1 file still arrives. A field that the file holding it no longer supplies is let go of (source level -1), so the next file that supplies it writes it again.
+
+MODEL
+
+* __Model version `Photo_Club_Hub_3_12_0`: introduces a `SourceLevel` for each field that both Level 1 and Level 2 can supply (Data#122).__
+`Organization` gets the `Integer 16` attributes `organizationWebsiteSourceLevel`, `wikipediaSourceLevel`, `maintainerEmailSourceLevel`, `fotobondClubNumberSourceLevel` and `coordinatesSourceLevel`, and `LocalizedRemark` gets `sourceLevel`, each holding a `DataSourceLevel` raw value. They are non-optional with default -1 (no file has supplied the field yet; 0 would mean Level 0), so a lightweight migration needs no data reset, and the first load after it sets each one once. `CoreDataMigrationTest` checks the defaults.
+
 TESTS
 
 * `OrganizationStatusTest` expects the new label in English and Dutch.
@@ -72,6 +83,8 @@ TESTS
 * `MemberPortfolioRolesTests` checks the prefix for inactive and possibly inactive clubs, in English, Dutch and the system language, and its absence for active and out-of-scope clubs.
 * `OrganizationTest` checks that a town's final parenthesized qualifier is flattened, and that other parentheses are left as they are.
 * New fixture `luSpecificTest.level1.json` (Level 1) contains the `luSpecific` key path, so `scripts/check-fixture-coverage.py` stays green. No test reads it yet.
+* New `LoaderIdempotencyTest` loads Level 0, Level 1 and three Level 2 fixtures twice into one store, and fails if the second load saves anything, naming each object and changed field. Three more tests follow a club's website through a sequence of loads: a Level 1 value that differs from Level 2's stops a Debug build and leaves Level 2's value alone, a Level 1 edit arrives when the Level 2 file has no website, a website that the Level 2 file drops is free for Level 1 again, and Levels 0 and 3 follow the same comparison.
+* Fixtures `clubTemplatesTest.level1.json`, `TemplateMaxTest.level2.json` and `fgWaalreTest.level2.json` now agree with each other: the template club's nickname, website, Wikipedia link and remarks, and Mariet's website. `Level1JsonReaderTest` looks the template club up by its new nickname, `TemplateMaxTest`.
 
 ---------------------------------------------------------------------------
 
