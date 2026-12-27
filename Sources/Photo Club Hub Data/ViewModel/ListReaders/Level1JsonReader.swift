@@ -241,6 +241,7 @@ class Level1JsonReader {
         optionalFields.status = decidingEntry?.status ?? statusDefault
         optionalFields.isTemplate = isTemplate(jsonOptionals: jsonOrganizationOptionals, fullName: idPlus.fullName,
                                                fileName: fileName)
+        optionalFields.sourceLevel = .level1 //  Level 1 only handles .level1, but its input may get overruled
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: organizationTypeEnum,
                                           idPlus: idPlus,

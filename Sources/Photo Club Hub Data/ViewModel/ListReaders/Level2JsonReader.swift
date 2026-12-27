@@ -96,19 +96,16 @@ class Level2JsonReader { // normally running on a background thread
                                                                organizationTypeEnum: OrganizationTypeEnum.club,
                                                                idPlus: idPlus)
 
-        // MARK: - /club/coordinates
-        if let coordinates = loadClubCoordinates(jsonClub: jsonClub, targetIdPlus: targetIdPlus) {
-            if club.coordinates != coordinates {
-                club.coordinates = coordinates
-            }
-        }
-
-        // MARK: - /club/optional may not exist
-        if jsonClub["optional"].exists() {
-            loadClubOptionals(bgContext: bgContext,
-                              jsonOptionals: jsonClub["optional"],
-                              club: club)
-        }
+        // MARK: - /club/coordinates and /club/optional, which may not exist
+        // The club's Level 1 record can supply some of these fields too, such as the website and the remarks.
+        // Once this file supplies such a field, its value wins and Level 1 can't change it
+        // (Organization+SourceLevel.swift).
+        // So this is also called when the file has no optional block: a field the file no longer supplies is then
+        // released, and the club's Level 1 value can be used again.
+        loadClubOptionals(bgContext: bgContext,
+                          jsonOptionals: jsonClub["optional"],
+                          coordinates: loadClubCoordinates(jsonClub: jsonClub, targetIdPlus: targetIdPlus),
+                          club: club)
 
         // MARK: - /members
         if jsonRoot["members"].exists() { // could be empty (although level2.json file would only contain club data)
