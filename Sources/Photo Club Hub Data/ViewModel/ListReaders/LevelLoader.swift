@@ -41,7 +41,10 @@ public enum LevelLoader {
     /// move as `initConstants()` pre-creating the contended Language and OrganizationType rows; the merge policy only
     /// decides how an *unsequenced* load fails.
     ///
-    /// Level 1 is awaited too, but only for simplicity: Level 1 and Level 2 may overlap.
+    /// **Why Level 1 is awaited too.** A club's Level 1 record and its Level 2 file can both supply some fields, such
+    /// as the organization's website, and Level 2 wins (Organization+DataSourceLevel.swift).
+    /// If the two loaded at the same time, each would decide without seeing what the other wrote.
+    /// So a club's Level 1 record must be saved before that club's Level 2 file loads (Data#143).
     ///
     /// - Parameter usedContainer: the container whose background contexts every level loads into. Defaults
     ///   to the app's shared store; tests inject a private in-memory store for isolation. It is the only
