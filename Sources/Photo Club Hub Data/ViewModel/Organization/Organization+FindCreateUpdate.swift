@@ -125,7 +125,7 @@ extension Organization {
             self.nickName_ = nickName
             modified = true }
 
-        // (0,0) is the "no data" sentinel (Null Island); skip it to avoid clobbering real coordinates.
+        // (0,0) is the "no data" sentinel (Null Island), so it counts as not supplied.
         let coordinatesProvided = abs(coordinates.latitude)  > 0.000001 ||
                                   abs(coordinates.longitude) > 0.000001
         // allow small rounding differences in double (instead of using != for Doubles)

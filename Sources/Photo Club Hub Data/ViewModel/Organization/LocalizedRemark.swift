@@ -117,6 +117,9 @@ extension LocalizedRemark { // expose computed properties (some related to handl
     }
 
     // Update non-identifying attributes/properties within existing instance of class LocalizedRemark
+    // Follows the rule in Organization+DataSourceLevel.swift (Data#122): a file leaves a remark alone while a higher
+    // level holds it, and stops a Debug build if the two texts differ.
+    // Each attribute is only written when it changes, so loading an unchanged file saves nothing.
     private func update(bgContext: NSManagedObjectContext,
                         localizedString: String) -> Bool { // true if something got updated
         guard self.localizedString != localizedString else { return false } // nothing to change
