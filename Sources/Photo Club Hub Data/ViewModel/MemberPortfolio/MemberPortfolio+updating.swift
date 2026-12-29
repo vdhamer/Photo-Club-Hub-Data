@@ -107,14 +107,14 @@ extension MemberPortfolio { // findCreateUpdate() records in Member table
         let newMemberRolesAndStatus = self.memberRolesAndStatus // copy after possible changes
 
         let changed1 = oldMemberRolesAndStatus != newMemberRolesAndStatus
-        let changed2 = updateIfChanged(update: &self.membershipStartDate, with: optionalFields.membershipStartDate)
-        let changed3 = updateIfChanged(update: &self.membershipEndDate, with: optionalFields.membershipEndDate)
-        let changed4 = updateIfChanged(update: &self.level3URL, with: optionalFields.level3URL)
-        let changed5 = updateIfChangedOptional(update: &self.featuredImage, with: optionalFields.featuredImage)
-        let changed6 = updateIfChanged(update: &self.featuredImageThumbnail,
+        let changed2 = updateIfChanged(\.membershipStartDate, with: optionalFields.membershipStartDate)
+        let changed3 = updateIfChanged(\.membershipEndDate, with: optionalFields.membershipEndDate)
+        let changed4 = updateIfChanged(\.level3URL, with: optionalFields.level3URL)
+        let changed5 = updateIfChangedOptional(\.featuredImage, with: optionalFields.featuredImage)
+        let changed6 = updateIfChanged(\.featuredImageThumbnail,
                                        with: optionalFields.featuredImageThumbnail)
-        let changed7 = updateIfChanged(update: &self.obsolete, with: obsolete)
-        let changed8 = updateIfChanged(update: &self.fotobondMemberNumber, with: optionalFields.fotobondMemberNumber)
+        let changed7 = updateIfChanged(\.obsolete, with: obsolete)
+        let changed8 = updateIfChanged(\.fotobondMemberNumber, with: optionalFields.fotobondMemberNumber)
         needsSaving = changed1 || changed2 || changed3 || changed4 ||
                       changed5 || changed6 || changed7 || changed8 // forces execution of updateIfChanged()
 
@@ -168,25 +168,30 @@ extension MemberPortfolio { // findCreateUpdate() records in Member table
         return needsSaving
     }
 
+    // Both helpers take a key path rather than an `inout` property: an `inout` argument always calls the property's
+    // setter on return, even when the value didn't change. Writing a Core Data attribute marks its object as updated
+    // even when the value stays the same, and every save of an updated object is merged into the app's viewContext
+    // (Data#122).
+
     // If optional support needed, use updateIfChangedOptional instead. updateIfChanged doesn't work for optionals.
-    private func updateIfChanged<Type>(update persistedValue: inout Type,
+    private func updateIfChanged<Type>(_ keyPath: ReferenceWritableKeyPath<MemberPortfolio, Type>,
                                        with newValue: Type?) -> Bool // true only if needsSaving
                                     where Type: Equatable {
         if let newValue { // nil means no new value known - and thus doesn't erase existing value
-            if persistedValue != newValue {
-                persistedValue = newValue // actual update
+            if self[keyPath: keyPath] != newValue {
+                self[keyPath: keyPath] = newValue // actual update
                 return true // update needs to be saved
             }
         }
         return false
     }
 
-    private func updateIfChangedOptional<Type>(update persistedValue: inout Type?,
+    private func updateIfChangedOptional<Type>(_ keyPath: ReferenceWritableKeyPath<MemberPortfolio, Type?>,
                                                with newValue: Type?) -> Bool // true only if needsSaving
                                                where Type?: Equatable {
         if let newValue { // nil means no new value known - and thus doesn't erase existing value
-            if persistedValue != newValue {
-                persistedValue = newValue // actual update
+            if self[keyPath: keyPath] != newValue {
+                self[keyPath: keyPath] = newValue // actual update
                 return true // update needs to be saved
             }
         }
