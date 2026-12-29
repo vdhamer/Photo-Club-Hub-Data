@@ -167,40 +167,28 @@ extension MemberPortfolio { // computed properties related to roles of members i
             return memberRS
         }
         set { // merge newValue with existing dictionary
-            if let newBool = newValue.status[.deceased] {
-                photographer.isDeceased = newBool!
-            }
-            if let newBool = newValue.status[.former] {
-                isFormerMember = newBool!
-            }
-            if let newBool = newValue.status[.honorary] {
-                isHonoraryMember = newBool!
-            }
-            if let newBool = newValue.status[.prospective] {
-                isProspectiveMember = newBool!
-            }
-            if let newBool = newValue.status[.coach] {
-                isMentor = newBool!
-            }
-            if let newBool = newValue.roles[.chairman] {
-                isChairman = newBool!
-            }
-            if let newBool = newValue.roles[.viceChairman] {
-                isViceChairman = newBool!
-            }
-            if let newBool = newValue.roles[.treasurer] {
-                isTreasurer = newBool!
-            }
-            if let newBool = newValue.roles[.secretary] {
-                isSecretary = newBool!
-            }
-            if let newBool = newValue.roles[.admin] {
-                isAdmin = newBool!
-            }
-            if let newBool = newValue.roles[.other] {
-                isOther = newBool!
-            }
+            setIfChanged(photographer, \.isDeceased, to: newValue.status[.deceased])
+            setIfChanged(self, \.isFormerMember, to: newValue.status[.former])
+            setIfChanged(self, \.isHonoraryMember, to: newValue.status[.honorary])
+            setIfChanged(self, \.isProspectiveMember, to: newValue.status[.prospective])
+            setIfChanged(self, \.isMentor, to: newValue.status[.coach])
+            setIfChanged(self, \.isChairman, to: newValue.roles[.chairman])
+            setIfChanged(self, \.isViceChairman, to: newValue.roles[.viceChairman])
+            setIfChanged(self, \.isTreasurer, to: newValue.roles[.treasurer])
+            setIfChanged(self, \.isSecretary, to: newValue.roles[.secretary])
+            setIfChanged(self, \.isAdmin, to: newValue.roles[.admin])
+            setIfChanged(self, \.isOther, to: newValue.roles[.other])
         }
+    }
+
+    // Writing a Core Data attribute marks its object as updated even when the value stays the same,
+    // and every save of an updated object is merged into the app's viewContext (Data#122).
+    // So a flag is only written when it changes. A missing key (nil) leaves the flag as it is.
+    private func setIfChanged<Object: NSManagedObject>(_ object: Object,
+                                                       _ keyPath: ReferenceWritableKeyPath<Object, Bool>,
+                                                       to newBool: Bool?) {
+        guard let newBool, object[keyPath: keyPath] != newBool else { return }
+        object[keyPath: keyPath] = newBool
     }
 
 }
