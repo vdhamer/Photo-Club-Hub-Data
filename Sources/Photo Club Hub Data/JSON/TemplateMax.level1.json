@@ -26,11 +26,11 @@
                 "remark": [
                     {
                         "language": "EN",
-                        "value": "A club with a Level 2 file can repeat this remark there. Keep both texts the same: if they differ, the app shows the Level 2 text."
+                        "value": "This remark is in both the Level 1 file and the Level 2 file of this club. Keep both texts the same: if they differ, the app shows the Level 2 text."
                     },
                     {
                         "language": "NL",
-                        "value": "Een club met een level2.json-bestand kan deze beschrijving daar herhalen. Houd beide teksten gelijk: verschillen ze, dan toont de app de tekst uit het Level 2-bestand."
+                        "value": "Deze beschrijving staat zowel in het Level 1-bestand als in het Level 2-bestand van deze club. Houd beide teksten gelijk: verschillen ze, dan toont de app de tekst uit het Level 2-bestand."
                     }
                 ],
                 "logbook": [
