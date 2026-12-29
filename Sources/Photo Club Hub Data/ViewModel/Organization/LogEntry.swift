@@ -8,7 +8,8 @@
 import CoreData // for NSManagedObject
 
 // One entry in an organization's logbook: one element of the `logbook` array in a Level 1 JSON file (Data#91).
-// `originalDataSourceLevel` is the level of the file where the entry was first found. Copying never changes it.
+// `originatingDataSourceLevel` is the level whose file the entry comes from. This never changes, unlike the
+// `<field>DataSourceLevel` of a field, which is the level that supplied its current value (DataSourceLevel.swift).
 // It is always 1 until Level 2 files can hold a logbook (Data#92).
 // `position` is the entry's index in that file's array, so it is only unique per organization and level.
 extension LogEntry { // expose computed properties (some related to handling optionals)
@@ -61,11 +62,6 @@ extension LogEntry { // expose computed properties (some related to handling opt
     // or one that isn't a known value, so the entry doesn't change the organization's status.
     public var status: OrganizationStatus? {
         status_.flatMap { OrganizationStatus(rawValue: $0) }
-    }
-
-    // Converts the stored Int16 to the enum. nil means the store holds a number that is not a known level.
-    public var dataSourceLevel: DataSourceLevel? {
-        DataSourceLevel(rawValue: originalDataSourceLevel)
     }
 
 }

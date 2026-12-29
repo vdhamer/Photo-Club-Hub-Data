@@ -33,13 +33,14 @@ extension Organization {
     @NSManaged nonisolated public var status_: String
     @NSManaged nonisolated public var town_: String?
     @NSManaged nonisolated public var wikipedia: URL?
-    // Which level's file supplied the field next to each of these (a DataSourceLevel raw value; -1 is none yet), so
-    // that Level 1 leaves a field alone once the club's Level 2 file supplies it (Data#122).
-    @NSManaged nonisolated public var coordinatesSourceLevel: Int16
-    @NSManaged nonisolated public var fotobondClubNumberSourceLevel: Int16
-    @NSManaged nonisolated public var maintainerEmailSourceLevel: Int16
-    @NSManaged nonisolated public var organizationWebsiteSourceLevel: Int16
-    @NSManaged nonisolated public var wikipediaSourceLevel: Int16
+    // Which level's file supplied the current value of the field that each of these is named after: a DataSourceLevel
+    // raw value, or -1 if no file holds it. Level 1 leaves a field alone while the club's Level 2 file supplies it
+    // (Data#122).
+    @NSManaged nonisolated public var coordinatesDataSourceLevel: Int16
+    @NSManaged nonisolated public var fotobondClubNumberDataSourceLevel: Int16
+    @NSManaged nonisolated public var maintainerEmailDataSourceLevel: Int16
+    @NSManaged nonisolated public var organizationWebsiteDataSourceLevel: Int16
+    @NSManaged nonisolated public var wikipediaDataSourceLevel: Int16
     @NSManaged nonisolated public var localizedAddresses_: NSSet?
     @NSManaged nonisolated public var localizedRemarks_: NSSet?
     @NSManaged nonisolated public var logEntries_: NSSet?
