@@ -34,12 +34,13 @@ extension LocalizedRemark { // expose computed properties (some related to handl
 
     // MARK: - find (if it exits) or create (if it doesn't exist) a LocalizedRemark
 
-    // Find existing LocalizedRemark object or create a new LocalizedRemark object
+    // Find existing LocalizedRemark object or create a new LocalizedRemark object.
     // Thin wrapper that hops onto the context's own queue, so this is safe to call from any thread.
     static func findCreateUpdate(bgContext: NSManagedObjectContext,
                                  organization: Organization,
                                  language: Language,
-                                 localizedString: String
+                                 localizedString: String,
+                                 dataSourceLevel: DataSourceLevel? = nil // the loading file's level, see Organization
                                 ) -> Bool { // true if something got updated
         // Safe: performAndWait runs synchronously on the context's queue; nothing actually escapes.
         nonisolated(unsafe) let organization = organization
@@ -48,14 +49,16 @@ extension LocalizedRemark { // expose computed properties (some related to handl
             findCreateUpdate_(bgContext: bgContext,
                               organization: organization,
                               language: language,
-                              localizedString: localizedString)
+                              localizedString: localizedString,
+                              dataSourceLevel: dataSourceLevel)
         }
     }
 
     private static func findCreateUpdate_(bgContext: NSManagedObjectContext,
                                           organization: Organization,
                                           language: Language,
-                                          localizedString: String
+                                          localizedString: String,
+                                          dataSourceLevel: DataSourceLevel?
                                          ) -> Bool { // true if something got updated
 
         // Remarks are stored with plain typography, like names (Data#100). The iOS app doesn't search them, but a
@@ -82,7 +85,8 @@ extension LocalizedRemark { // expose computed properties (some related to handl
         // would be caught by the uniqueness constraint (organization_ + language_), and the loader's
         // mergeByPropertyStoreTrump then keeps the stored text, so the change would never arrive.
         if let localizedRemark = localizedRemarks.first {
-            let changed: Bool = localizedRemark.update(bgContext: bgContext, localizedString: localizedString)
+            let changed: Bool = localizedRemark.update(bgContext: bgContext, localizedString: localizedString,
+                                                       dataSourceLevel: dataSourceLevel)
             do {
                 if bgContext.hasChanges && Settings.extraCoreDataSaves { // optimization
                     try bgContext.save() // persist modifications in PhotoClub record
@@ -100,7 +104,8 @@ extension LocalizedRemark { // expose computed properties (some related to handl
             let localizedRemark = LocalizedRemark(entity: entity, insertInto: bgContext) // bg needs special .init()
             localizedRemark.organization_ = organization
             localizedRemark.language_ = language
-            _ = localizedRemark.update(bgContext: bgContext, localizedString: localizedString)
+            _ = localizedRemark.update(bgContext: bgContext, localizedString: localizedString,
+                                       dataSourceLevel: dataSourceLevel)
             do { // robustness in the (illegal?) case of a new localizedRemark without any non-identifying attributes
                 if bgContext.hasChanges && Settings.extraCoreDataSaves { // optimization
                     try bgContext.save() // persist modifications in PhotoClub record
@@ -117,14 +122,32 @@ extension LocalizedRemark { // expose computed properties (some related to handl
     }
 
     // Update non-identifying attributes/properties within existing instance of class LocalizedRemark
-    // Follows the rule in Organization+DataSourceLevel.swift (Data#122): a file leaves a remark alone while a higher
-    // level holds it, and stops a Debug build if the two texts differ.
+    // Follows the rule in Organization+DataSourceLevel.swift (Data#122):
+    // a file leaves a remark alone while a higher level holds it, and stops a Debug build if the two texts differ.
     // Each attribute is only written when it changes, so loading an unchanged file saves nothing.
     private func update(bgContext: NSManagedObjectContext,
-                        localizedString: String) -> Bool { // true if something got updated
-        guard self.localizedString != localizedString else { return false } // nothing to change
-        self.localizedString = localizedString // update string
-        return true // indicates that there was an update
+                        localizedString: String,
+                        dataSourceLevel: DataSourceLevel?) -> Bool { // true if something got updated
+        if let dataSourceLevel, self.dataSourceLevel > dataSourceLevel.rawValue { // a higher level holds the remark
+            if self.localizedString != localizedString {
+                organization.reportDisagreement("remark in language \(language.isoCode)",
+                                                fileLevel: dataSourceLevel, fileValue: localizedString,
+                                                storedLevel: self.dataSourceLevel,
+                                                storedValue: self.localizedString ?? "")
+            }
+            return false
+        }
+
+        var changed: Bool = false
+        if let dataSourceLevel, self.dataSourceLevel != dataSourceLevel.rawValue {
+            self.dataSourceLevel = dataSourceLevel.rawValue
+            changed = true
+        }
+        if self.localizedString != localizedString {
+            self.localizedString = localizedString // update string
+            changed = true
+        }
+        return changed
     }
 
     // MARK: - count utility functions
