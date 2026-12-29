@@ -90,7 +90,7 @@ For the semantics of individual entities and the JSON file formats, the [Photo C
 
 ### Loading order
 
-**Level 0 must complete and save before Level 2 starts.** Not because loading out of order would produce a wrong value: `findCreateUpdateUndefSupported()` passes `isSupported: nil` and `Expertise.update()` only ever promotes false to true, so a sequential Level 2 then Level 0 run ends up correct either way (`LoadOrderIndependenceTest`). The rule is about contention on the `id_` uniqueness constraint: two contexts that cannot see each other's uncommitted insert both create a row, and Core Data settles that collision property by property down in the store, where the promote-only logic does not run, so a promotion can be lost (`MergePolicyTest`). Awaiting Level 0 commits the expertises it declares before the Level 2 fan-out, leaving those loaders nothing to insert. Level 1 and Level 2 may run concurrently with each other.
+**Level 0 must complete and save before Level 2 starts.** Not because loading out of order would produce a wrong value: `findCreateUpdateUndefSupported()` passes `isSupported: nil` and `Expertise.update()` only ever promotes false to true, so a sequential Level 2 then Level 0 run ends up correct either way (`LoadOrderIndependenceTest`). The rule is about contention on the `id_` uniqueness constraint: two contexts that cannot see each other's uncommitted insert both create a row, and Core Data settles that collision property by property down in the store, where the promote-only logic does not run, so a promotion can be lost (`MergePolicyTest`). Awaiting Level 0 commits the expertises it declares before the Level 2 fan-out, leaving those loaders nothing to insert. A club's Level 1 record must also be saved before that club's Level 2 file loads, for a different reason: see [Fields that Level 1 and Level 2 both supply](#fields-that-level-1-and-level-2-both-supply).
 
 The sequencing is this package's responsibility, not the consuming app's: `LevelLoader.loadAllLevels(usedContainer:)` runs one complete pass — Level 0 awaited to completion, then Level 1, then every Level 2 club loader concurrently — and returns only after the last loader has finished. An app supplies only the container to load into; the background contexts' merge policy is set here rather than by the app, because the apps used to disagree about it and this invariant depends on the sequencing rather than on the policy (see `MergePolicyTest` for characterizing the behavioral options, and `LevelLoaderTest` for the ordering assertion).
 
@@ -100,6 +100,20 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
 - **No bundled copy may stand in.** An external file sharing a name with an embedded one would otherwise serve this project's clubs in place of the data actually requested.
 - **Level 0 is deliberately unchanged.** Its expertises and languages come from this project's own file, cost nothing when a tree external to this project never references them, and the languages are needed either way. A tree wanting its own vocabulary is better served by a Level 0 override, once there is a use case for one, than by this package guessing whose data a URL holds.
 - **Includes are fetched at the URL they are written with**, with or without an override, rather than by recomposing the name against the built-in data path. That is what lets an Include tree live outside this project at all.
+
+### Fields that Level 1 and Level 2 both supply
+
+**The Level 2 value wins** (Data#122, Data#143). A club's Level 1 record and its own Level 2 file can both supply the website, the Wikipedia link, the `maintainerEmail`, the Fotobond number, the coordinates and the remark. The club maintains its Level 2 file itself, so it has the final say.
+
+- **The store keeps one value, and the level that supplied it.** `Organization.organizationWebsiteDataSourceLevel` belongs to `organizationWebsite`, and so on for the other fields. It holds -1 while no file supplies the field. The remark has a row per language, so there the attribute is just `LocalizedRemark.dataSourceLevel`, and Level 2 only overrules Level 1 in the languages it supplies. The rule is in `Organization+DataSourceLevel.swift`.
+- **Level 1 leaves a field alone while Level 2 supplies it.** So loading the same files again saves nothing (`LoaderIdempotencyTest`). A field that only Level 1 supplies still follows every edit in the Level 1 file.
+- **Different values stop a Debug build**, so that the maintainer makes both files agree. Otherwise an outdated value in the Level 1 file would go unnoticed.
+- **A field that a file drops is cleared.** This only happens if that file supplied the stored value. A dropped remark is deleted. Coordinates become 0,0, as on a new install, so a pin on Null Island shows that a file lacks its mandatory coordinates.
+- **Going back to the Level 1 value takes two launches.** Each launch loads Level 1 before Level 2, so when Level 2 drops a field, Level 1 has already skipped it. The field stays empty until the next launch, and in a Debug build Level 1 may have reported a difference that no longer exists. Both are accepted, because users hardly notice (`DataSourceLevelTest`).
+- **Level 1 has to be saved first.** If a club's Level 1 record and its Level 2 file loaded at the same time, each would decide without seeing what the other wrote.
+- **A Level 2 file that is no longer loaded keeps its fields**, until a data refresh. Data#39 is to solve this.
+
+**Log entries don't overrule each other.** The entries of every level are kept, and a loader only touches those of its own level. `LogEntry.originatingDataSourceLevel` is the level whose file the entry comes from, and it never changes. It is always 1 until Level 2 files can have a logbook too (Data#92).
 
 ### Level 1 files
 
@@ -122,7 +136,7 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
 
 - **Four values.** A log entry's `"status"` is `"rejected"` (not in scope, such as an art circle listed only so the club-list generator recognizes it), `"active"`, `"inactive"` (a source confirms it) or `"possiblyInactive"` (assumed, not confirmed). In Swift this is `OrganizationStatus`, whose `displayNameInUILanguage` gives the label for the two inactive values.
 - **The logbook sets it.** The `logbook` is stored an array of `LogEntry` rows, and the last entry that has `"status"` sets `Organization.status`. The array order (rather than `date`) decides. Without such an entry the organization is `active`, and an entry with `"active"` brings it back.
-- **Only Level 1 can set it** (Data#92), so a club's own Level 2 file, which nobody may be maintaining any more, can't overrule it.
+- **Only Level 1 can set it today**, because only a Level 1 file can have a logbook. Once Level 2 files can too, the latest dated entry from either level will decide, except that only Level 1 can set or undo `"rejected"` (Data#92).
 - **Apps can filter it themselves** by adding a predicate to their own fetches: `Organization.activePredicate` for what they show by default, `Organization.inScopePredicate` (everything except `rejected`) when the user asks to see inactive organizations too, and the same pair for portfolios, `MemberPortfolio.activeOrganizationPredicate` and `MemberPortfolio.inScopeOrganizationPredicate`.
 - **Bad values stop a Debug build:** a value that isn't one of the four, a value that isn't a string, and the keys `isFormerClub` or `isFormerMuseum` that `"status"` replaced in Data 3.10.0. A Release build keeps the entry and ignores its status.
 
@@ -136,11 +150,13 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
 - **Not every file is one of those.** A Level 1 Include is fetched from the URL it is written with, so part of an Include tree, or all of it under a user-supplied root (Photo-Club-Hub#829), can live on someone else's server. A Debug build then stops on data nobody here can fix. Level 0 and Level 2 files are still always read from this project's repository.
 - **A rule for files outside this project's control is still to be decided.** Data#9 raises it for clubs that host their own Level 2 file, and the same rule should cover external Level 1 files.
 - **The checks cover:**
+  - missing `coordinates` in a Level 1 record or a Level 2 file
   - a log entry without a usable `date`, `author` or `text`
   - a log date more than one day before the entry above it
   - a flag that isn't a JSON boolean
   - an unusable `badWebsites`
   - a `logbook` or `badWebsites` in a Level 2 file
+  - a field whose value differs between a club's Level 1 record and its Level 2 file
 - **Dates must be real calendar days.** Every date in every level goes through `String.extractDate()`, which accepts only a real calendar day written as `YYYY-MM-DD`. `""`, which is what a missing key reads as, means "no date". A Release build keeps a log entry even when its date is unusable, because the entry may hold the flag.
 
 ## Core Data model
