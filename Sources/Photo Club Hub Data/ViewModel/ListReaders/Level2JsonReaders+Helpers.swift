@@ -75,18 +75,22 @@ extension Level2JsonReader {
     /// The club knows its own details best, so a value here overrules the one from the club's Level 1 entry. There are
     /// exceptions:
     /// - `level2URL` is ignored, so that a Level 2 file can't redirect where its own club's data is loaded from.
-    /// - `logbook` and `badWebsites` are ignored until Data#92, and stop a Debug build (as a pretty loud warning).
+    /// - `logbook` (until Data#92) and `badWebsites` (until Data#144) are ignored, and stop a Debug build (as a pretty
+    ///   loud warning).
     /// - A `website` that the Level 1 entry lists in `badWebsites` is not stored (`Organization.update()`).
     ///
-    /// The coordinates aren't set here: the caller has already loaded the file's `coordinates`.
+    /// The coordinates are passed in, because the file has them outside its `optional` block.
     /// - Parameters:
     ///   - bgContext: The background context the whole Level 2 file is loaded into.
-    ///   - jsonOptionals: The `optional` block of the file's `club` element.
+    ///   - jsonOptionals: The `optional` block of the file's `club` element. Empty if the file has none.
+    ///   - coordinates: The file's `coordinates`, or nil if it has none.
     ///   - club: The club whose Level 2 file this is.
     static func loadClubOptionals(bgContext: NSManagedObjectContext,
                                   jsonOptionals: JSON,
+                                  coordinates: CLLocationCoordinate2D?,
                                   club: Organization) {
-        // Until Data#92, only a Level 1 file can supply these, so this reader ignores them.
+        // Until Data#92 (logbook) and Data#144 (badWebsites), only a Level 1 file can supply these, so this reader
+        // ignores them.
         // Ignoring them silently would lose what the club wrote, so for now they stop a Debug build.
         for key in ["logbook", "badWebsites"] where jsonOptionals[key].exists() {
             ifDebugFatalError("The Level 2 file of \(club.fullName) has a \(key). Only Level 1 currently supports this")
@@ -107,19 +111,19 @@ extension Level2JsonReader {
         let fotobondClubNumberID: Int16? = jsonOptionals["nlSpecific"]["fotobondNumber"].exists() ? // FotobondNL clubid
             jsonOptionals["nlSpecific"]["fotobondNumber"].int16Value : nil
 
+        var optionalFields = OrganizationOptionalFields(
+            organizationWebsite: clubWebsite,
+            wikipedia: wikipedia,
+            fotobondClubNumber: FotobondClubNumber(id: fotobondClubNumberID),
+            maintainerEmail: maintainerEmail,
+            localizedRemarks: localizedRemarks)
+        optionalFields.dataSourceLevel = .level2
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: OrganizationTypeEnum.club,
                                           idPlus: OrganizationIdPlus(fullName: club.fullName, town: club.town,
                                                                      nickname: club.nickName),
-                                          coordinates: club.coordinates,
-                                          optionalFields: OrganizationOptionalFields(
-                                              organizationWebsite: clubWebsite,
-                                              wikipedia: wikipedia,
-                                              fotobondClubNumber: FotobondClubNumber(id: fotobondClubNumberID),
-                                              maintainerEmail: maintainerEmail,
-                                              localizedRemarks: localizedRemarks
-                                              )
-        )
+                                          coordinates: coordinates ?? CLLocationCoordinate2DMake(0, 0), // 0,0: none
+                                          optionalFields: optionalFields)
     }
 
     /// Loads a member's `optional` block, which contains two kinds of fields:

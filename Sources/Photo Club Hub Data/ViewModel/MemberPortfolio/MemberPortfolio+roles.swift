@@ -6,6 +6,7 @@
 //
 
 import Foundation // for Bundle
+import CoreData // for NSManagedObject
 
 extension MemberPortfolio { // computed properties related to roles of members in their club
 

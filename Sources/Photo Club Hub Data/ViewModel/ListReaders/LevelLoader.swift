@@ -33,7 +33,7 @@ public enum LevelLoader {
     /// demotes, and `LoadOrderIndependenceTest` checks that a Level-2-then-Level-0 sequence reaches the same state as
     /// the reverse. The `await` is about contention. `Expertise` has a uniqueness constraint on `id_`, and two contexts
     /// that cannot see each other's uncommitted insert both create a row; the store then settles that collision
-    /// property by property, below the latch, so a promotion can be dropped (`MergePolicyTest`).
+    /// property by property, below the latch, so a promotion can be dropped until the next pass (`MergePolicyTest`).
     ///
     /// Awaiting Level 0 commits every expertise on its list (with `isSupported == true`) before the Level 2 runs, so
     /// those loaders find those rows rather than insert them. What is left to insert are ad-hoc expertises that are not
@@ -43,8 +43,9 @@ public enum LevelLoader {
     ///
     /// **Why Level 1 is awaited too.** A club's Level 1 record and its Level 2 file can both supply some fields, such
     /// as the organization's website, and Level 2 wins (Organization+DataSourceLevel.swift).
-    /// If the two loaded at the same time, each would decide without seeing what the other wrote.
-    /// So a club's Level 1 record must be saved before that club's Level 2 file loads (Data#143).
+    /// If the two loaded at the same time, neither would see what the other wrote, and Level 1's value could end up
+    /// in the store. The next pass would correct that, but it usually runs at the next launch.
+    /// Loading Level 1 first gives the final value in one pass (Data#143).
     ///
     /// - Parameter usedContainer: the container whose background contexts every level loads into. Defaults
     ///   to the app's shared store; tests inject a private in-memory store for isolation. It is the only

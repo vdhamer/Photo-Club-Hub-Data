@@ -57,6 +57,9 @@ The string describes the photographer's role within one club, which the club's n
 * __The localized names of `MemberRole`, `MemberStatus` and `OrganizationStatus` are renamed after their language, not their caller (Data#142).__
 `displayNameForAppUI` becomes `displayNameInUILanguage`, and `displayNameForHTML(languageBundle:)` becomes `displayName(language:)`, which takes a `Language` and finds that language's bundle itself. The names don't change. The bundle variant is no longer public. Treated as MINOR, as with Data#141. Each app changes its callers when it resolves this release. In the iOS app these are `PhotographersTextInfo.swift`, `RoleIconView.swift` (twice), `MapsViewInfo.swift`, `MemberListSectionHeader.swift`, the test `InactiveTraitTest.swift` (twice, once in a comment) and a comment in `MapMarkerAppearance.swift`. In the HTML app they are three calls in `Members+makeMemberRow.swift` and one in `ExpertisePage.swift`, which then pass the page's `Language` instead of a bundle.
 
+* __`MemberRolesAndStatus.roles` and `.status` hold plain `Bool` values instead of `Bool?`.__
+A missing key still means that the file doesn't say. Looking up a key now gives a `Bool?` instead of a `Bool??`, so the package no longer needs force unwraps to read it.
+
 BEHAVIOR
 
 * __The role line marks a club that is (possibly) no longer active (Data#115).__
