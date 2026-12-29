@@ -34,6 +34,7 @@ public enum LevelLoader {
     /// the reverse. The `await` is about contention. `Expertise` has a uniqueness constraint on `id_`, and two contexts
     /// that cannot see each other's uncommitted insert both create a row; the store then settles that collision
     /// property by property, below the latch, so a promotion can be dropped until the next pass (`MergePolicyTest`).
+    /// The HTML app deletes all expertises before every pass, so there the next pass can't correct this.
     ///
     /// Awaiting Level 0 commits every expertise on its list (with `isSupported == true`) before the Level 2 runs, so
     /// those loaders find those rows rather than insert them. What is left to insert are ad-hoc expertises that are not
@@ -45,6 +46,7 @@ public enum LevelLoader {
     /// as the organization's website, and Level 2 wins (Organization+DataSourceLevel.swift).
     /// If the two loaded at the same time, neither would see what the other wrote, and Level 1's value could end up
     /// in the store. The next pass would correct that, but it usually runs at the next launch.
+    /// The HTML app deletes all remarks before every pass, so there the next pass can't correct those.
     /// Loading Level 1 first gives the final value in one pass (Data#143).
     ///
     /// - Parameter usedContainer: the container whose background contexts every level loads into. Defaults
