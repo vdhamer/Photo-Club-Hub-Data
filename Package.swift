@@ -130,6 +130,7 @@ let package = Package(
                 .copy("JSON/Level1/TemplateFlagTest.level1.json"),
                 .copy("JSON/Level1/afd99.XX.clubsTest.level1.json"),
                 .copy("JSON/Level1/clubTemplatesTest.level1.json"),
+                .copy("JSON/Level1/coordinatesMissingTest.level1.json"),
                 .copy("JSON/Level1/garbageTest.level1.json"),
                 .copy("JSON/Level1/logbookBadEntriesTest.level1.json"),
                 .copy("JSON/Level1/logbookChangedTest.level1.json"),
