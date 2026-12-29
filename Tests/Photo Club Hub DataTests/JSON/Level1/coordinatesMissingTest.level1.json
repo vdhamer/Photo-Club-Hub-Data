@@ -1,0 +1,30 @@
+{
+    "level1Header": {
+        "level1URL": "https://raw.githubusercontent.com/vdhamer/Photo-Club-Hub/refs/heads/main/JSON/coordinatesMissingTest.level1.json",
+        "level1URLIncludes": [ ],
+        "maintainerEmail": "vdhamer@msn.com"
+    },
+
+    "clubs": [
+
+        {
+            "idPlus": { "town": "Logtown", "fullName": "No Coordinates Club", "nickName": "noCoordinatesClub" },
+            "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: this record has no coordinates." }
+                ]
+            }
+        },
+
+        {
+            "idPlus": { "town": "Logtown", "fullName": "No Longitude Club", "nickName": "noLongitudeClub" },
+            "coordinates": { "latitude": 52.6 },
+            "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: the coordinates have a latitude, but no longitude." }
+                ]
+            }
+        }
+
+    ]
+}
