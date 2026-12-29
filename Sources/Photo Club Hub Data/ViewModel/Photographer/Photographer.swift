@@ -63,7 +63,7 @@ extension Photographer {
         }
         set { // merge newValue with existing dictionary
             if let newBool = newValue.status[.deceased] {
-                isDeceased = newBool!
+                isDeceased = newBool
             }
         }
     }
