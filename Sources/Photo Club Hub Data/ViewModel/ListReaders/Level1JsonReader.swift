@@ -208,10 +208,6 @@ class Level1JsonReader {
                                         nickname: jsonOrganization["idPlus"]["nickName"].stringValue)
         ifDebugPrint("Adding organization \(idPlus.fullName), \(idPlus.town), aka \(idPlus.nickname).")
 
-        let jsonCoordinates = jsonOrganization["coordinates"]
-        let coordinates = CLLocationCoordinate2D(latitude: jsonCoordinates["latitude"].doubleValue,
-                                                 longitude: jsonCoordinates["longitude"].doubleValue)
-
         let jsonOrganizationOptionals = jsonOrganization["optional"] // rest will be empty if not found
         let organizationWebsite = URL(string: jsonOrganizationOptionals["website"].stringValue)
         let level2URL = URL(string: jsonOrganizationOptionals["level2URL"].stringValue)
@@ -241,12 +237,25 @@ class Level1JsonReader {
         optionalFields.status = decidingEntry?.status ?? statusDefault
         optionalFields.isTemplate = isTemplate(jsonOptionals: jsonOrganizationOptionals, fullName: idPlus.fullName,
                                                fileName: fileName)
-        optionalFields.sourceLevel = .level1 //  Level 1 only handles .level1, but its input may get overruled
+        optionalFields.dataSourceLevel = .level1 //  Level 1 only handles .level1, but its input may get overruled
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: organizationTypeEnum,
                                           idPlus: idPlus,
-                                          coordinates: coordinates,
+                                          coordinates: loadCoordinates(jsonOrganization: jsonOrganization,
+                                                                       fullName: idPlus.fullName),
                                           optionalFields: optionalFields)
+    }
+
+    /// Reads the `coordinates`, which every Level 1 record must contain.
+    /// - Returns: The coordinates, or (0,0) if `latitude` or `longitude` is missing. That also stops a Debug build.
+    private static func loadCoordinates(jsonOrganization: JSON, fullName: String) -> CLLocationCoordinate2D {
+        let jsonCoordinates: JSON = jsonOrganization["coordinates"]
+        guard jsonCoordinates["latitude"].exists() && jsonCoordinates["longitude"].exists() else {
+            ifDebugFatalError("\(fullName) has no `coordinates` with a `latitude` and a `longitude`")
+            return CLLocationCoordinate2D(latitude: 0, longitude: 0)
+        }
+        return CLLocationCoordinate2D(latitude: jsonCoordinates["latitude"].doubleValue,
+                                      longitude: jsonCoordinates["longitude"].doubleValue)
     }
 
     // MARK: - Level 1's isTemplate support
