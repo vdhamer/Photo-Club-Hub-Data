@@ -31,6 +31,9 @@
             "idPlus": { "town": "Logtown", "fullName": "Blank Fields Club", "nickName": "blankFieldsClub" },
             "coordinates": { "latitude": 52.8, "longitude": 6.8 },
             "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: the first two log entries have no usable author, the last two have no usable text." }
+                ],
                 "logbook": [
                     { "date": "2026-10-01", "text": "The author is missing." },
                     { "date": "2026-10-02", "author": "", "text": "The author is blank." },
@@ -109,6 +112,9 @@
             "idPlus": { "town": "Logtown", "fullName": "Bad Website List Club", "nickName": "badWebsiteListClub" },
             "coordinates": { "latitude": 53.2, "longitude": 7.2 },
             "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: badWebsites is a string instead of an array." }
+                ],
                 "badWebsites": "https://www.not-in-an-array.example.org"
             }
         },
@@ -117,6 +123,9 @@
             "idPlus": { "town": "Logtown", "fullName": "Bad Website Entries Club", "nickName": "badWebsiteEntriesClub" },
             "coordinates": { "latitude": 53.3, "longitude": 7.3 },
             "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: the first two entries in badWebsites are not URLs." }
+                ],
                 "badWebsites": [ 42, "not a url", "https://www.fine.example.org" ]
             }
         }

@@ -11,6 +11,9 @@
             "idPlus": { "town": "Logtown", "fullName": "Copied Template Club", "nickName": "copiedTemplateClub" },
             "coordinates": { "latitude": 52.6, "longitude": 6.6 },
             "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: isTemplate is only allowed in a file with a name that starts with Template." }
+                ],
                 "isTemplate": true
             }
         }

@@ -3,6 +3,11 @@
         "coordinates": {
             "latitude": 52.37312,
             "longitude": 4.89383
+        },
+        "optional": {
+            "remark": [
+                { "language": "EN", "value": "Wrong on purpose: this club has no idPlus section." }
+            ]
         }
     }
 }

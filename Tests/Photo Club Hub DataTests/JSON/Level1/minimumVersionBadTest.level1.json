@@ -15,6 +15,11 @@
             "coordinates": {
                 "latitude": 51.12862,
                 "longitude": 1.51063
+            },
+            "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: the minimumDataPackageVersion in the header is not a version number." }
+                ]
             }
         }
 

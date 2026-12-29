@@ -26,15 +26,15 @@
             "idPlus": {
                 "town": "Rotterdam",
                 "fullName": "Template Club With Maximal Data",
-                "nickName": "TemplateMax"
+                "nickName": "TemplateMaxTest"
             },
             "coordinates": {
                 "latitude": 51.92275,
                 "longitude": 4.47972
             },
             "optional": {
-                "website": "https://www.TemplateMax.nl",
-                "wikipedia": "https://en.wikipedia.org/wiki/Rotterdam_City_Hall",
+                "website": "https://www.rotterdam.nl/stadhuis",
+                "wikipedia": "https://en.wikipedia.org/wiki/Rotterdam",
                 "level2URL": "https://www.TemplateMax.nl/TemplateMax.level2.json",
                 "remark": [
                     {

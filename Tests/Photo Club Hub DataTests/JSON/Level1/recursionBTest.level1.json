@@ -18,6 +18,9 @@
                 "longitude": 0.0
             },
             "optional": {
+                "remark": [
+                    { "language": "EN", "value": "Wrong on purpose: this file and recursionATest.level1.json include each other." }
+                ],
                 "level2URL": "https://www.example.com/DummyAntartica.level2.json"
             }
         }

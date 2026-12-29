@@ -10,6 +10,9 @@
             "longitude": 7.4
         },
         "optional": {
+            "remark": [
+                { "language": "EN", "value": "Wrong on purpose: a Level 2 file cannot contain badWebsites, isTemplate or a logbook." }
+            ],
             "website": "https://www.level2-keys.example.org",
             "badWebsites": [ "https://www.old-level2-keys.example.org" ],
             "isTemplate": true,
