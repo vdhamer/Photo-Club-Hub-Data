@@ -216,7 +216,7 @@ extension Organization {
     // Sorted because a relationship is a set. Within one level, array order in the JSON is the only order (Data#91).
     public var logEntries: [LogEntry] {
         ((logEntries_ as? Set<LogEntry>) ?? []).sorted {
-            ($0.originalDataSourceLevel, $0.position) < ($1.originalDataSourceLevel, $1.position)
+            ($0.originatingDataSourceLevel, $0.position) < ($1.originatingDataSourceLevel, $1.position)
         }
     }
 
