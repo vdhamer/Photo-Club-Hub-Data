@@ -165,19 +165,22 @@ extension Organization {
                 modified = true }
         }
 
+        // Clear a stored website that has since been listed as bad. No level holds the field after that, so the file
+        // being loaded can supply another website right away, even if a higher level supplied the bad one.
+        if let storedWebsite = self.organizationWebsite, isBadListed(storedWebsite) {
+            self.organizationWebsite = nil
+            self.organizationWebsiteDataSourceLevel = Self.noDataSourceLevel
+            modified = true }
+
         // This check runs for every caller, because a Level 2 file can supply a website that Level 1 lists as bad.
         // A bad website counts as not supplied, so a Level 2 file that only has a bad one lets go of the field.
         let website: URL? = optionalFields.organizationWebsite.flatMap { isBadListed($0) ? nil : $0 }
         if shouldWrite("website", \.organizationWebsiteDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
                        isSupplied: website != nil, isDifferent: self.organizationWebsite != website,
                        isEquivalent: self.organizationWebsite?.canonicalString == website?.canonicalString,
-                       values: { (stored: self.organizationWebsite?.absoluteString ?? "",
-                                  file: website?.absoluteString ?? "") }) {
+                       values: { (stored: self.organizationWebsite?.absoluteString ?? "none",
+                                  file: website?.absoluteString ?? "none") }) {
             self.organizationWebsite = website
-            modified = true }
-
-        if let storedWebsite = self.organizationWebsite, isBadListed(storedWebsite) {
-            self.organizationWebsite = nil
             modified = true }
 
         if let level2URL = optionalFields.level2URL, self.level2URL_ != level2URL {
@@ -188,8 +191,8 @@ extension Organization {
         if shouldWrite("Wikipedia link", \.wikipediaDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
                        isSupplied: wikiURL != nil, isDifferent: self.wikipedia != wikiURL,
                        isEquivalent: self.wikipedia?.canonicalString == wikiURL?.canonicalString,
-                       values: { (stored: self.wikipedia?.absoluteString ?? "",
-                                  file: wikiURL?.absoluteString ?? "") }) {
+                       values: { (stored: self.wikipedia?.absoluteString ?? "none",
+                                  file: wikiURL?.absoluteString ?? "none") }) {
             self.wikipedia = wikiURL
             modified = true }
 
@@ -199,7 +202,7 @@ extension Organization {
         let maintainerEmail: String? = optionalFields.maintainerEmail.flatMap { $0.isEmpty ? nil : $0 }
         if shouldWrite("maintainerEmail", \.maintainerEmailDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
                        isSupplied: maintainerEmail != nil, isDifferent: self.maintainerEmail != maintainerEmail,
-                       values: { (stored: self.maintainerEmail ?? "", file: maintainerEmail ?? "") }) {
+                       values: { (stored: self.maintainerEmail ?? "none", file: maintainerEmail ?? "none") }) {
             self.maintainerEmail = maintainerEmail
             modified = true }
 
@@ -208,8 +211,8 @@ extension Organization {
                        fileLevel: optionalFields.dataSourceLevel,
                        isSupplied: fotobondClubNumber != nil,
                        isDifferent: self.fotobondClubNumber != fotobondClubNumber,
-                       values: { (stored: "\(self.fotobondClubNumber?.id ?? 0)",
-                                  file: "\(fotobondClubNumber?.id ?? 0)") }) {
+                       values: { (stored: self.fotobondClubNumber?.id?.description ?? "none",
+                                  file: fotobondClubNumber?.id?.description ?? "none") }) {
             self.fotobondClubNumber = fotobondClubNumber
             modified = true }
 
@@ -322,79 +325,6 @@ extension Organization {
     private func isBadListed(_ website: URL) -> Bool {
         let websiteToCheck: String = website.canonicalString // computed once, outside the loop below
         return badWebsites.contains { $0.canonicalString == websiteToCheck }
-    }
-
-    // MARK: - find variants
-
-    // Thin wrapper that hops onto the context's own queue, so this is safe to call from any thread.
-    public static func find(context: NSManagedObjectContext, // can be foreground or background context
-                            organizationID: OrganizationID) throws -> Organization {
-        try context.performAndWait {
-            try find_(context: context, organizationID: organizationID)
-        }
-    }
-
-    private static func find_(context: NSManagedObjectContext, // can be foreground or background context
-                              organizationID: OrganizationID) throws -> Organization {
-
-        let predicateFormat: String = "fullName_ = %@ AND town_ = %@" // avoid localization
-        // Note that organizationType is not an identifying attribute.
-        // This implies that you cannot have 2 organizations with the same Name and Town, but of a different type.
-        let predicate = NSPredicate(format: predicateFormat,
-                                    argumentArray: [organizationID.fullName, organizationID.town] )
-        let fetchRequest: NSFetchRequest<Organization> = Organization.fetchRequest()
-        fetchRequest.predicate = predicate
-        let organizations: [Organization] = (try? context.fetch(fetchRequest)) ?? []
-
-        if organizations.count > 1 { // organization exists, but there shouldn't be multiple that satify the predicate
-            ifDebugFatalError("Query returned \(organizations.count) organizations named " +
-                              "\(organizationID.fullName) in \(organizationID.town)",
-                              file: #fileID, line: #line) // likely deprecation of #fileID in Swift 6.0
-            // in release mode, log that there are multiple clubs, but continue using the first one.
-        }
-
-        if let org = organizations.first {
-            return org
-        } else {
-            throw CoreDataError.cantFindOrg(
-                "No organization found matching \(organizationID.fullName) in \(organizationID.town)")
-        }
-    }
-
-    // Thin wrapper that hops onto the context's own queue, so this is safe to call from any thread.
-    public static func find(context: NSManagedObjectContext, // can be foreground or background context
-                            nickname: String) throws -> Organization {
-        try context.performAndWait {
-            try find_(context: context, nickname: nickname)
-        }
-    }
-
-    private static func find_(context: NSManagedObjectContext, // can be foreground or background context
-                              nickname: String) throws -> Organization {
-
-        let predicateFormat: String = "nickName_ = %@" // avoid localization
-        // stored nicknames use plain typography, so "Witte’s Museum" also finds "Witte's Museum" (Data#100)
-        let predicate = NSPredicate(format: predicateFormat, argumentArray: [nickname.normalizedTypography] )
-        let fetchRequest: NSFetchRequest<Organization> = Organization.fetchRequest()
-        fetchRequest.predicate = predicate
-        let organizations: [Organization] = (try? context.fetch(fetchRequest)) ?? []
-
-        if organizations.count > 1 { // organization exists, but there shouldn't be multiple that satify the predicate
-            ifDebugFatalError("Query returned \(organizations.count) organizations nicknamed \(nickname)",
-                              file: #fileID, line: #line) // likely deprecation of #fileID in Swift 6.0
-            // in release mode, log that there are multiple clubs, but continue using the first one.
-        }
-
-        if let org = organizations.first {
-            return org
-        } else {
-            throw CoreDataError.cantFindOrg(
-                "No organization found matching nickname \(nickname)")
-        }
-    }
-
-    fileprivate enum CoreDataError: Error {
-        case cantFindOrg(_ message: String)
     }
 
 }
