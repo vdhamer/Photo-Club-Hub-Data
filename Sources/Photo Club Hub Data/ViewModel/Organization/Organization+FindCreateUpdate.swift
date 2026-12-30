@@ -17,8 +17,8 @@ extension Organization {
 
     // MARK: - findCreateUpdate() and private update()
 
-    // Find existing organization or create a new one
-    // Update new or existing organization's attributes
+    // Find existing organization or create a new one.
+    // Update new or existing organization's attributes.
     // Thin wrapper that hops onto the context's own queue, so this is safe to call from any thread.
     public static func findCreateUpdate(context: NSManagedObjectContext, // can be foreground or background context
                                         organizationTypeEnum: OrganizationTypeEnum,
@@ -131,7 +131,12 @@ extension Organization {
         // allow small rounding differences in double (instead of using != for Doubles)
         let deltaCoordinates = abs(self.latitude_  - coordinates.latitude) +
                                abs(self.longitude_ - coordinates.longitude)
-        if coordinatesProvided, deltaCoordinates > 0.000001 {
+        // A file that lets go of the coordinates resets them to (0,0). A marker on Null Island shows that a file lacks
+        // its mandatory coordinates, just like on a new install. If Level 1 has them, they arrive on the next launch.
+        if shouldWrite("coordinates", \.coordinatesDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+                       isSupplied: coordinatesProvided, isDifferent: deltaCoordinates > 0.000001,
+                       values: { (stored: "\(self.latitude_), \(self.longitude_)",
+                                  file: "\(coordinates.latitude), \(coordinates.longitude)") }) {
             self.longitude_ = coordinates.longitude
             self.latitude_  = coordinates.latitude
             modified = true }
@@ -161,8 +166,13 @@ extension Organization {
         }
 
         // This check runs for every caller, because a Level 2 file can supply a website that Level 1 lists as bad.
-        if let website = optionalFields.organizationWebsite,
-                         self.organizationWebsite != website, !isBadListed(website) {
+        // A bad website counts as not supplied, so a Level 2 file that only has a bad one lets go of the field.
+        let website: URL? = optionalFields.organizationWebsite.flatMap { isBadListed($0) ? nil : $0 }
+        if shouldWrite("website", \.organizationWebsiteDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+                       isSupplied: website != nil, isDifferent: self.organizationWebsite != website,
+                       isEquivalent: self.organizationWebsite?.canonicalString == website?.canonicalString,
+                       values: { (stored: self.organizationWebsite?.absoluteString ?? "",
+                                  file: website?.absoluteString ?? "") }) {
             self.organizationWebsite = website
             modified = true }
 
@@ -174,19 +184,32 @@ extension Organization {
             self.level2URL_ = level2URL
             modified = true }
 
-        if let wikiURL = optionalFields.wikipedia, self.wikipedia != wikiURL {
+        let wikiURL: URL? = optionalFields.wikipedia
+        if shouldWrite("Wikipedia link", \.wikipediaDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+                       isSupplied: wikiURL != nil, isDifferent: self.wikipedia != wikiURL,
+                       isEquivalent: self.wikipedia?.canonicalString == wikiURL?.canonicalString,
+                       values: { (stored: self.wikipedia?.absoluteString ?? "",
+                                  file: wikiURL?.absoluteString ?? "") }) {
             self.wikipedia = wikiURL
             modified = true }
 
-        // Only a non-empty address that differs from the stored one is written (Data#123).
-        // So replacing one address by another works, but erasing a stored address takes a data reset until Data#32.
-        if let maintainerEmail = optionalFields.maintainerEmail, // nil: the file has no key, so keep the stored address
-           maintainerEmail.isEmpty == false, // "": counts as no key, so also keep the stored address
-           self.maintainerEmail != maintainerEmail { // avoid the (slow) overwriting an address by the same address
+        // Only a non-empty address counts as supplied (Data#123).
+        // nil means the file has no key, and "" counts as no key.
+        // A file that held the address and now has none clears it, as for the other fields.
+        let maintainerEmail: String? = optionalFields.maintainerEmail.flatMap { $0.isEmpty ? nil : $0 }
+        if shouldWrite("maintainerEmail", \.maintainerEmailDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+                       isSupplied: maintainerEmail != nil, isDifferent: self.maintainerEmail != maintainerEmail,
+                       values: { (stored: self.maintainerEmail ?? "", file: maintainerEmail ?? "") }) {
             self.maintainerEmail = maintainerEmail
             modified = true }
 
-        if let fotobondClubNumber = optionalFields.fotobondClubNumber, self.fotobondClubNumber != fotobondClubNumber {
+        let fotobondClubNumber: FotobondClubNumber? = optionalFields.fotobondClubNumber
+        if shouldWrite("Fotobond number", \.fotobondClubNumberDataSourceLevel,
+                       fileLevel: optionalFields.dataSourceLevel,
+                       isSupplied: fotobondClubNumber != nil,
+                       isDifferent: self.fotobondClubNumber != fotobondClubNumber,
+                       values: { (stored: "\(self.fotobondClubNumber?.id ?? 0)",
+                                  file: "\(fotobondClubNumber?.id ?? 0)") }) {
             self.fotobondClubNumber = fotobondClubNumber
             modified = true }
 
@@ -207,11 +230,17 @@ extension Organization {
                     bgContext: bgContext, // create object
                     organization: self,
                     language: language,
-                    localizedString: localizedRemarkNewValue!
+                    localizedString: localizedRemarkNewValue!,
+                    dataSourceLevel: optionalFields.dataSourceLevel
                 )
                 if remarkNeedsPersisting { modified = true }
             }
         } // end of loop over remark in all provided languages
+
+        if let fileLevel = optionalFields.dataSourceLevel {
+            let languages: [String] = optionalFields.localizedRemarks.map { $0["language"].stringValue.lowercased() }
+            if deleteDroppedRemarks(keeping: languages, fileLevel: fileLevel) { modified = true }
+        }
 
         if bgContext.hasChanges {
             do {
@@ -241,14 +270,14 @@ extension Organization {
 
         // what's originally in the CoreData store; that may change. Only rows of this level: each level has its own
         // positions, so rows of different levels must never be matched, updated or deleted here.
-        let storedRows: [LogEntry] = self.logEntries.filter { $0.dataSourceLevel == level }
+        let storedRows: [LogEntry] = self.logEntries.filter { $0.originatingDataSourceLevel == level.rawValue }
 
         // Only called if there is no stored row at this position yet (new entry, or the file got longer)
         func createRow(at position: Int16) -> LogEntry {
             let entity = NSEntityDescription.entity(forEntityName: "LogEntry", in: bgContext)!
             let newRow = LogEntry(entity: entity, insertInto: bgContext)
             newRow.position = position
-            newRow.originalDataSourceLevel = level.rawValue // set explicitly rather than rely on the model's default
+            newRow.originatingDataSourceLevel = level.rawValue // set explicitly rather than rely on the model's default
             newRow.organization_ = self // link the new row to this organization
             modified = true
             return newRow
