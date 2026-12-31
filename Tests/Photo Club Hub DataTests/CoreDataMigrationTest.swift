@@ -20,9 +20,9 @@ import CoreData // for NSPersistentStoreCoordinator
                       "Photo_Club_Hub_3_11_1", // used by iOS 3.0.6 (Data 3.11.1), identical to 3_11_0
                       "Photo_Club_Hub_3_11_0", // used by the HTML app and iOS 3.0.6 development builds (Data 3.11.0)
                       "Photo_Club_Hub_3_10_0", // used by iOS 3.0.5 (Data 3.10.0 and 3.10.1)
-                      "Photo_Club_Hub_3_9_0", // used by the HTML app and iOS 3.0.5 development builds (Data 3.9.0)
-                      "Photo_Club_Hub_3_8_0", // used by app builds that resolve Data 3.8.0
-                      "Photo_Club_Hub_3_7_0", // used by iOS 3.0.3 and 3.0.4 (Data 3.7.0 to 3.7.2)
+                      "Photo_Club_Hub_3_9_0",  // used by the HTML app and iOS 3.0.5 development builds (Data 3.9.0)
+                      "Photo_Club_Hub_3_8_0",  // used by app builds that resolve Data 3.8.0
+                      "Photo_Club_Hub_3_7_0",  // used by iOS 3.0.3 and 3.0.4 (Data 3.7.0 to 3.7.2)
                       "Photo_Club_Hub_3_5_0"]) // used by iOS 3.0.2 (Data 3.5.0)
     func storeMigratesToCurrentModel(oldVersion: String) throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "MigrationTest-\(UUID().uuidString)")
@@ -58,10 +58,21 @@ import CoreData // for NSPersistentStoreCoordinator
             || ["Photo_Club_Hub_3_8_0", "Photo_Club_Hub_3_9_0"].contains(oldVersion)
         #expect(club.logEntries.map(\.text) == (oldModelHasLog ? ["Written before the migration."] : []))
         #expect(club.logEntries.allSatisfy { $0.status_ == (oldModelHasStatus ? "inactive" : nil) })
+        // Renamed in 3_12_0 from originalDataSourceLevel (Data#143): the stored value carries over. It is 2 here,
+        // because without the renaming identifier the migration would silently give the default, 1.
+        #expect(club.logEntries.allSatisfy { $0.originatingDataSourceLevel == 2 })
 
         // isTemplate is new in 3_11_0 (Data#111): false after the migration, unless the store already had it.
         #expect(club.isTemplate == ["Photo_Club_Hub_3_11_0", "Photo_Club_Hub_3_11_1", "Photo_Club_Hub_3_11_2"]
             .contains(oldVersion))
+
+        // The data source levels are new in 3_12_0 (Data#122): -1 after the migration, so the next load sets each one
+        // once.
+        #expect([club.organizationWebsiteDataSourceLevel,
+                 club.wikipediaDataSourceLevel,
+                 club.maintainerEmailDataSourceLevel,
+                 club.fotobondClubNumberDataSourceLevel,
+                 club.coordinatesDataSourceLevel].allSatisfy { $0 == -1 })
 
         // The attributes that the old model lacked, with their defaults.
         #expect(club.badWebsites_ == nil)
@@ -76,10 +87,10 @@ import CoreData // for NSPersistentStoreCoordinator
         let logEntry = LogEntry(entity: entity, insertInto: context)
         logEntry.organization_ = club
         logEntry.text_ = "Written after the migration."
-        logEntry.position = 1 // after the migrated entry, if any: organization, level and position are unique
+        logEntry.position = 1 // organization, level and position are unique
         try context.save()
         #expect(club.logEntries.count == (oldModelHasLog ? 2 : 1))
-        #expect(club.logEntries.allSatisfy { $0.originalDataSourceLevel == 1 })
+        #expect(logEntry.originatingDataSourceLevel == 1) // the default
 
         // From 3_9_0, deleting an organization also deletes its cached addresses (delete rule Cascade, for Data#39).
         #expect(try context.count(for: LocalizedAddress.fetchRequest()) == 1)
@@ -119,6 +130,7 @@ import CoreData // for NSPersistentStoreCoordinator
             let logEntry = NSEntityDescription.insertNewObject(forEntityName: "LogEntry", into: context)
             logEntry.setValue(club, forKey: "organization_")
             logEntry.setValue("Written before the migration.", forKey: "text_")
+            logEntry.setValue(2, forKey: "originalDataSourceLevel") // renamed in 3_12_0; a value other than the default
             setFirstAttribute(of: logEntry, from: ["isFormerOrganization_"], to: true) // 3_8_0 and 3_9_0 only
             if logEntry.entity.attributesByName["status_"] != nil { // from 3_10_0
                 logEntry.setValue("inactive", forKey: "status_")
