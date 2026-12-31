@@ -61,7 +61,7 @@ import CoreLocation // for CLLocationCoordinate2D
                                         "Still meeting.",
                                         "Website down again.",
                                         "Website still down."]) // order in JSON array
-        #expect(entries.map(\.originalDataSourceLevel) == [1, 1, 1, 1]) // all loaded by loadLevel1File
+        #expect(entries.map(\.originatingDataSourceLevel) == [1, 1, 1, 1]) // all loaded by loadLevel1File
         #expect(entries[1].author == "afdeling contact")
         #expect(entries[1].organization.fullName == "Last Key Club")
     }
