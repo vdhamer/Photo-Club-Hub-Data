@@ -28,6 +28,20 @@ public struct OrganizationOptionalFields {
     var status: OrganizationStatus? // separate from logEntries, because a Level 2 log won't decide this (Data#92)
     var isTemplate: Bool? // imaginary sample organizations for data maintainers (Data#111)
 
+    // Not a property of the fields above: the level of the file that is currently being loaded (.level1 or .level2).
+    // Used for the fields that both levels can supply:
+    //      * website,
+    //      * wikipedia,
+    //      * maintainerEmail,
+    //      * fotobondClubNumber,
+    //      * localizedRemarks, and
+    //      * the coordinates (which are passed separately).
+    // See Organization+DataSourceLevel.swift.
+    // nil means the caller isn't passing on a file's optional fields: it only looks up or creates the organization,
+    // or makes a sample one for a preview or test. It writes what it supplies, and a missing field stays unchanged.
+    // With a level, a missing field means that the file no longer has it, so a value from that level is cleared.
+    var fileLevel: DataSourceLevel?
+
     public init(organizationWebsite: URL? = nil,
                 level2URL: URL? = nil,
                 wikipedia: URL? = nil,

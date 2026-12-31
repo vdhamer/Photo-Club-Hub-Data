@@ -117,7 +117,7 @@ extension Level2JsonReader {
             fotobondClubNumber: FotobondClubNumber(id: fotobondClubNumberID),
             maintainerEmail: maintainerEmail,
             localizedRemarks: localizedRemarks)
-        optionalFields.dataSourceLevel = .level2
+        optionalFields.fileLevel = .level2
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: OrganizationTypeEnum.club,
                                           idPlus: OrganizationIdPlus(fullName: club.fullName, town: club.town,
