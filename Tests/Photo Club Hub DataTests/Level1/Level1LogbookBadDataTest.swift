@@ -174,7 +174,8 @@ struct Level1LogbookBadDataTests {
 
     // MARK: - A Level 2 file
 
-    // Until Data#92, a Level 2 file can't supply a logbook or badWebsites, and it never supplies isTemplate (Data#111).
+    // A Level 2 file can't supply a logbook (until Data#92) or badWebsites (until Data#144).
+    // It never supplies isTemplate (Data#111).
     // Its other fields still load as usual.
     @Test("A logbook, badWebsites or isTemplate in a Level 2 file stops a Debug build, and a Release build ignores it",
           .usesIfDebugFatalErrorSpy)
