@@ -133,7 +133,7 @@ extension Organization {
                                abs(self.longitude_ - coordinates.longitude)
         // A file that lets go of the coordinates resets them to (0,0). A marker on Null Island shows that a file lacks
         // its mandatory coordinates, just like on a new install. If Level 1 has them, they arrive on the next launch.
-        if shouldWrite("coordinates", \.coordinatesDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+        if shouldWrite("coordinates", \.coordinatesDataSourceLevel, fileLevel: optionalFields.fileLevel,
                        isSupplied: coordinatesProvided, isDifferent: deltaCoordinates > 0.000001,
                        values: { (stored: "\(self.latitude_), \(self.longitude_)",
                                   file: "\(coordinates.latitude), \(coordinates.longitude)") }) {
@@ -175,7 +175,7 @@ extension Organization {
         // This check runs for every caller, because a Level 2 file can supply a website that Level 1 lists as bad.
         // A bad website counts as not supplied, so a Level 2 file that only has a bad one lets go of the field.
         let website: URL? = optionalFields.organizationWebsite.flatMap { isBadListed($0) ? nil : $0 }
-        if shouldWrite("website", \.organizationWebsiteDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+        if shouldWrite("website", \.organizationWebsiteDataSourceLevel, fileLevel: optionalFields.fileLevel,
                        isSupplied: website != nil, isDifferent: self.organizationWebsite != website,
                        isEquivalent: self.organizationWebsite?.canonicalString == website?.canonicalString,
                        values: { (stored: self.organizationWebsite?.absoluteString ?? "none",
@@ -188,7 +188,7 @@ extension Organization {
             modified = true }
 
         let wikiURL: URL? = optionalFields.wikipedia
-        if shouldWrite("Wikipedia link", \.wikipediaDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+        if shouldWrite("Wikipedia link", \.wikipediaDataSourceLevel, fileLevel: optionalFields.fileLevel,
                        isSupplied: wikiURL != nil, isDifferent: self.wikipedia != wikiURL,
                        isEquivalent: self.wikipedia?.canonicalString == wikiURL?.canonicalString,
                        values: { (stored: self.wikipedia?.absoluteString ?? "none",
@@ -200,7 +200,7 @@ extension Organization {
         // nil means the file has no key, and "" counts as no key.
         // A file that held the address and now has none clears it, as for the other fields.
         let maintainerEmail: String? = optionalFields.maintainerEmail.flatMap { $0.isEmpty ? nil : $0 }
-        if shouldWrite("maintainerEmail", \.maintainerEmailDataSourceLevel, fileLevel: optionalFields.dataSourceLevel,
+        if shouldWrite("maintainerEmail", \.maintainerEmailDataSourceLevel, fileLevel: optionalFields.fileLevel,
                        isSupplied: maintainerEmail != nil, isDifferent: self.maintainerEmail != maintainerEmail,
                        values: { (stored: self.maintainerEmail ?? "none", file: maintainerEmail ?? "none") }) {
             self.maintainerEmail = maintainerEmail
@@ -208,7 +208,7 @@ extension Organization {
 
         let fotobondClubNumber: FotobondClubNumber? = optionalFields.fotobondClubNumber
         if shouldWrite("Fotobond number", \.fotobondClubNumberDataSourceLevel,
-                       fileLevel: optionalFields.dataSourceLevel,
+                       fileLevel: optionalFields.fileLevel,
                        isSupplied: fotobondClubNumber != nil,
                        isDifferent: self.fotobondClubNumber != fotobondClubNumber,
                        values: { (stored: self.fotobondClubNumber?.id?.description ?? "none",
@@ -234,13 +234,13 @@ extension Organization {
                     organization: self,
                     language: language,
                     localizedString: localizedRemarkNewValue!,
-                    dataSourceLevel: optionalFields.dataSourceLevel
+                    dataSourceLevel: optionalFields.fileLevel
                 )
                 if remarkNeedsPersisting { modified = true }
             }
         } // end of loop over remark in all provided languages
 
-        if let fileLevel = optionalFields.dataSourceLevel {
+        if let fileLevel = optionalFields.fileLevel {
             let languages: [String] = optionalFields.localizedRemarks.map { $0["language"].stringValue.lowercased() }
             if deleteDroppedRemarks(keeping: languages, fileLevel: fileLevel) { modified = true }
         }
