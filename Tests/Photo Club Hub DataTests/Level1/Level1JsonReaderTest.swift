@@ -86,7 +86,7 @@ private let isBeingTested = true
         })
 
         // The "maximal" club has a Dutch Fotobond number; verify this number survives a round-trip.
-        let templateMax = organizations.first { $0.nickName == "TemplateMax" }
+        let templateMax = organizations.first { $0.nickName == "TemplateMaxTest" }
         #expect(templateMax != nil)
         #expect(templateMax?.fullName == "Template Club With Maximal Data")
         #expect(templateMax?.town == "Rotterdam")
