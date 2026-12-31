@@ -77,16 +77,21 @@ release can never arrive unasked.
 
 ## The three-level JSON data
 
-Data is loaded from JSON files in three sequential levels. A club can be at any level, and levels are additive.
+**The JSON files are the single source of truth, and Core Data is only a local cache.** There is no central database, only a collection of JSON files that refer to each other. There are four levels, and this package loads Level 0 - 2:
 
-| Level | Content | Loader |
-|---|---|---|
-| **0** | Reference data: supported expertises, supported languages, and expertise translations | `Level0JsonReader` |
-| **1** | Organizations — photo clubs and museums — with town and coordinates | `Level1JsonReader` |
-| **2** | Members per club, with roles, status and portfolio links | `Level2JsonReader` |
-| **3** | Image portfolios per member | fetched by the apps, not by this package |
+| Level | Content | Typical maintainer | Loader |
+|---|---|---|---|
+| **0** | Reference data: languages, and supported expertises with their translations | the app's developers | `Level0JsonReader` |
+| **1** | Photo clubs and museums, with town and coordinates, in a hierarchy of regional files | someone from that region | `Level1JsonReader` |
+| **2** | The members of a single club, with roles, status and portfolio links | someone from that club | `Level2JsonReader` |
+| **3** | Image portfolios per member | the club or its members | fetched by the apps, not by this package |
 
-For the semantics of individual entities and the JSON file formats, the [Photo Club Hub README](https://github.com/vdhamer/Photo-Club-Hub/blob/main/.github/README.md) is the detailed reference — it is written for club administrators maintaining the data, and is not duplicated here.
+- **A higher level builds on a lower one.** Level 2 adds members to a club listed at Level 1. Not every club has reached the same level: some have shared more information than others.
+- **Files keep it simple for maintainers.** A JSON file only needs an (often pre-existing) web server for hosting. For now, that only works for Level 1 files: Level 2 files are always fetched from the iOS repo.
+- **The format can grow.** An app ignores keys that it doesn't know yet.
+- **The cache lets the iOS app start quickly.** It shows the stored data immediately. At every launch it also reads the files again and merges in what changed, and the user interface follows automatically.
+
+For the meaning of each field and the JSON file formats, see the [Photo Club Hub README](https://github.com/vdhamer/Photo-Club-Hub/blob/main/.github/README.md). It is written for club administrators who maintain the data, and is not duplicated here.
 
 ### Loading order
 
