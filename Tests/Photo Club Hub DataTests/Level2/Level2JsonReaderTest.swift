@@ -118,6 +118,45 @@ import CoreData // for NSManagedObjectContext
         }
     }
 
+    // A club's Level 1 record can supply these fields too.
+    // This test checks that each of them gets from its key in a Level 2 file to the store, marked as a Level 2 value.
+    // DataSourceLevelTest checks which value is kept if both levels supply one.
+    // Not covered yet, because Level 2 doesn't load them: logbook (Data#92) and badWebsites (Data#144).
+    // Add each one here once Level 2 can load it.
+    @Test("A Level 2 file can supply every field that Level 1 can supply too") func sharedFieldsArrive() async throws {
+        let bgContext = LevelLoader.makeBgContext(ctxName: "Shared fields",
+                                                  usedContainer: testPersistenceController.container)
+        let idPlus = OrganizationIdPlus(fullName: "Template Club With Maximal Data",
+                                        town: "Rotterdam",
+                                        nickname: "TemplateMaxTest")
+        await loadFixture(idPlus, into: bgContext)
+
+        try await bgContext.perform {
+            let club: Organization = try Organization.find(context: bgContext, organizationID: idPlus.id)
+            let level2: Int16 = DataSourceLevel.level2.rawValue
+
+            #expect(club.organizationWebsite == URL(string: "https://www.rotterdam.nl/stadhuis"))
+            #expect(club.organizationWebsiteDataSourceLevel == level2)
+
+            #expect(club.wikipedia == URL(string: "https://en.wikipedia.org/wiki/Rotterdam"))
+            #expect(club.wikipediaDataSourceLevel == level2)
+
+            #expect(club.maintainerEmail == "admin@TemplateMax.nl")
+            #expect(club.maintainerEmailDataSourceLevel == level2)
+
+            #expect(club.fotobondClubNumber?.id == 9999)
+            #expect(club.fotobondClubNumberDataSourceLevel == level2)
+
+            #expect(club.latitude_ == 51.92275)
+            #expect(club.longitude_ == 4.47972)
+            #expect(club.coordinatesDataSourceLevel == level2)
+
+            #expect(club.localizedRemarks.map { $0.language.isoCode }.sorted() == ["en", "nl"])
+            #expect(club.localizedRemarks.allSatisfy { $0.localizedString?.isEmpty == false })
+            #expect(club.localizedRemarks.allSatisfy { $0.dataSourceLevel == level2 })
+        }
+    }
+
     // Read fgDeGenderTest.level2.json and check for parsing errors
     @Test("Parse fgDeGenderTest.level2.json") func fgDeGenderParse() async {
         let bgContext = testPersistenceController.container.newBackgroundContext()
