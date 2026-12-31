@@ -10,8 +10,13 @@ import Testing
 import CoreData // for NSManagedObjectContext, NSPersistentContainer
 import Foundation // for NSLock, NotificationCenter
 
-// Data#12: "Level 0 must complete and save before Level 2 starts" was formerly implemented in the
-// consuming apps and tested by neither. Now that LevelLoader owns the sequencing, this asserts it.
+// Level 0 is awaited before Level 2 starts, so that one pass gives the right result. Without that, a lost
+// `isSupported` expertise promotion would last until the next pass (see LevelLoader.loadAllLevels).
+// Level 2 also waits for Level 1 to finish. Both levels can supply some of the same fields, such as a club's website,
+// and Level 2's value should win. If they loaded concurrently, Level 1's value could end up in the store instead,
+// and stay there until the next pass (Data#143).
+// The consuming apps used to implement this order, and neither tested it.
+// Now that LevelLoader owns the sequencing, this asserts it (Data#12).
 //
 // The assertion is on *save order*, not on start order, because saving is what the invariant is about:
 // the Expertise uniqueness constraint on id_ only resolves a collision when two contexts both `save()`.
@@ -47,13 +52,13 @@ struct LevelLoaderTests {
         }
     }
 
-    @Test("Level 0 saves before any Level 2 loader saves")
-    func level0SavesBeforeLevel2() async {
+    @Test("Level 0 and Level 1 save before any Level 2 loader saves")
+    func lowerLevelsSaveBeforeLevel2() async {
         // A private in-memory store, so this suite neither sees nor disturbs the app's store or other tests.
         let persistenceController = PersistenceController(inMemory: true)
         let coordinator = persistenceController.container.persistentStoreCoordinator
 
-        let recorder = SaveOrderRecorder()
+        let saveOrderRecorder = SaveOrderRecorder()
         // Filtering on the coordinator matters: NSManagedObjectContextDidSave is process-global, and
         // Swift Testing runs suites in parallel, so an unfiltered observer would also record saves made
         // by unrelated tests (the flakiness described in Data#1).
@@ -63,7 +68,7 @@ struct LevelLoaderTests {
             guard let context = notification.object as? NSManagedObjectContext,
                   context.persistentStoreCoordinator === coordinator,
                   let name = context.name else { return }
-            recorder.record(name)
+            saveOrderRecorder.record(name)
         }
         defer { NotificationCenter.default.removeObserver(observer) }
 
@@ -71,16 +76,23 @@ struct LevelLoaderTests {
                                         isBeingTested: true,
                                         useOnlyInBundleFile: true) // no network: use the bundled JSON files
 
-        let saveOrder = recorder.recorded
+        let saveOrder = saveOrderRecorder.recorded
         let level0Index = saveOrder.firstIndex(of: "Level 0 loader")
+        // The last one, because every included Level 1 file has a loader of its own, and each saves many times.
+        let lastLevel1Index = saveOrder.lastIndex { $0.hasPrefix("Level 1 loader") }
         let firstLevel2Index = saveOrder.firstIndex { $0.hasPrefix("Level 2 loader") }
 
         #expect(level0Index != nil, "Level 0 never saved; save order was \(saveOrder)")
+        #expect(lastLevel1Index != nil, "No Level 1 loader saved; save order was \(saveOrder)")
         #expect(firstLevel2Index != nil, "No Level 2 loader saved; save order was \(saveOrder)")
 
         if let level0Index, let firstLevel2Index {
             #expect(level0Index < firstLevel2Index,
                     "Level 0 must save before any Level 2 loader; save order was \(saveOrder)")
+        }
+        if let lastLevel1Index, let firstLevel2Index {
+            #expect(lastLevel1Index < firstLevel2Index,
+                    "Every Level 1 loader must save before any Level 2 loader; save order was \(saveOrder)")
         }
     }
 
