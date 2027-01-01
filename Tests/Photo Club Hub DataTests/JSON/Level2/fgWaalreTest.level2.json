@@ -505,7 +505,7 @@
                 "familyName": "Wielders"
             },
             "optional": {
-                "website": "http://www.m3w.nl/",
+                "website": "https://www.m3w.nl",
                 "level3URL": "http://www.vdhamer.com/fgWaalre/Mariet_Wielders/",
                 "status": {"isFormerMember": true}
             }
