@@ -61,6 +61,11 @@ final public class Level1History: Sendable {
     // So... consider switching back to Mutex as soon as iOS 17 is no longer supported.
     private let visitedFiles = OSAllocatedUnfairLock<[String: VisitedFile]>(initialState: [:])
 
+    /// The values in this pass's Level 1 files that a Level 2 file overrules (Data#143).
+    /// It starts empty, is filled while Level 1 loads, and is read once Level 2 has loaded.
+    /// `let` works because this is a class: the object stays the same, but its contents change.
+    let overruledValues = OverruledValues()
+
     init() {}
 
     /// Marks `fileName` as visited. Returns false the first time, and true on later calls for the same name.

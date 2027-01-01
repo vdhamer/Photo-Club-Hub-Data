@@ -171,7 +171,8 @@ class Level1JsonReader {
                 processOrganization(bgContext: bgContext,
                                          organizationTypeEnum: organizationTypeEnum,
                                          jsonOrganization: jsonOrganization,
-                                         fileName: fileName)
+                                         fileName: fileName,
+                                         overruledValues: history.overruledValues)
             }
 
         } // end of loop that scans organizationTypeEnumsToLoad
@@ -199,10 +200,12 @@ class Level1JsonReader {
     ///    - organizationTypeEnum: The type of organization being processed (e.g., Club or Museum).
     ///    - jsonOrganization: The JSON object containing the data for the Organization to process.
     ///    - fileName: The Level 1 file holding it, without `.level1.json`, which decides whether it may be a template.
+    ///    - overruledValues: Collects the values that the club's Level 2 file overrules.
     @Sendable static private func processOrganization(bgContext: NSManagedObjectContext,
                                                       organizationTypeEnum: OrganizationTypeEnum,
                                                       jsonOrganization: JSON,
-                                                      fileName: String) {
+                                                      fileName: String,
+                                                      overruledValues: OverruledValues) {
         let idPlus = OrganizationIdPlus(fullName: jsonOrganization["idPlus"]["fullName"].stringValue,
                                         town: jsonOrganization["idPlus"]["town"].stringValue,
                                         nickname: jsonOrganization["idPlus"]["nickName"].stringValue)
@@ -237,13 +240,14 @@ class Level1JsonReader {
         optionalFields.status = decidingEntry?.status ?? statusDefault
         optionalFields.isTemplate = isTemplate(jsonOptionals: jsonOrganizationOptionals, fullName: idPlus.fullName,
                                                fileName: fileName)
-        optionalFields.fileLevel = .level1 //  Level 1 only handles .level1, but its input may get overruled
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: organizationTypeEnum,
                                           idPlus: idPlus,
                                           coordinates: loadCoordinates(jsonOrganization: jsonOrganization,
                                                                        fullName: idPlus.fullName),
-                                          optionalFields: optionalFields)
+                                          optionalFields: optionalFields,
+                                          fileLevel: .level1, // Level 2 may overrule the values
+                                          overruledValues: overruledValues)
     }
 
     /// Reads the `coordinates`, which every Level 1 record must contain.

@@ -40,7 +40,8 @@ extension LocalizedRemark { // expose computed properties (some related to handl
                                  organization: Organization,
                                  language: Language,
                                  localizedString: String,
-                                 dataSourceLevel: DataSourceLevel? = nil // the loading file's level, see Organization
+                                 dataSourceLevel: DataSourceLevel? = nil, // the loading file's level, see Organization
+                                 overruledValues: OverruledValues? = nil // collects texts that a higher level overrules
                                 ) -> Bool { // true if something got updated
         // Safe: performAndWait runs synchronously on the context's queue; nothing actually escapes.
         nonisolated(unsafe) let organization = organization
@@ -50,15 +51,18 @@ extension LocalizedRemark { // expose computed properties (some related to handl
                               organization: organization,
                               language: language,
                               localizedString: localizedString,
-                              dataSourceLevel: dataSourceLevel)
+                              dataSourceLevel: dataSourceLevel,
+                              overruledValues: overruledValues)
         }
     }
 
+    // swiftlint:disable:next function_parameter_count
     private static func findCreateUpdate_(bgContext: NSManagedObjectContext,
                                           organization: Organization,
                                           language: Language,
                                           localizedString: String,
-                                          dataSourceLevel: DataSourceLevel?
+                                          dataSourceLevel: DataSourceLevel?,
+                                          overruledValues: OverruledValues?
                                          ) -> Bool { // true if something got updated
 
         // Remarks are stored with plain typography, like names (Data#100). The iOS app doesn't search them, but a
@@ -86,7 +90,8 @@ extension LocalizedRemark { // expose computed properties (some related to handl
         // mergeByPropertyStoreTrump then keeps the stored text, so the change would never arrive.
         if let localizedRemark = localizedRemarks.first {
             let changed: Bool = localizedRemark.update(bgContext: bgContext, localizedString: localizedString,
-                                                       dataSourceLevel: dataSourceLevel)
+                                                       dataSourceLevel: dataSourceLevel,
+                                                       overruledValues: overruledValues)
             do {
                 if bgContext.hasChanges && Settings.extraCoreDataSaves { // optimization
                     try bgContext.save() // persist modifications in PhotoClub record
@@ -105,7 +110,8 @@ extension LocalizedRemark { // expose computed properties (some related to handl
             localizedRemark.organization_ = organization
             localizedRemark.language_ = language
             _ = localizedRemark.update(bgContext: bgContext, localizedString: localizedString,
-                                       dataSourceLevel: dataSourceLevel)
+                                       dataSourceLevel: dataSourceLevel,
+                                       overruledValues: overruledValues)
             do { // robustness in the (illegal?) case of a new localizedRemark without any non-identifying attributes
                 if bgContext.hasChanges && Settings.extraCoreDataSaves { // optimization
                     try bgContext.save() // persist modifications in PhotoClub record
@@ -122,18 +128,21 @@ extension LocalizedRemark { // expose computed properties (some related to handl
     }
 
     // Update non-identifying attributes/properties within existing instance of class LocalizedRemark
-    // Follows the rule in Organization+DataSourceLevel.swift (Data#122):
-    // a file leaves a remark alone while a higher level holds it, and stops a Debug build if the two texts differ.
+    // Applies the same rule as `shouldWrite` does for the other fields (Documentation/MergingLevels.md).
     // Each attribute is only written when it changes, so loading an unchanged file saves nothing.
     private func update(bgContext: NSManagedObjectContext,
                         localizedString: String,
-                        dataSourceLevel: DataSourceLevel?) -> Bool { // true if something got updated
+                        dataSourceLevel: DataSourceLevel?,
+                        overruledValues: OverruledValues?) -> Bool { // true if something got updated
         if let dataSourceLevel, self.dataSourceLevel > dataSourceLevel.rawValue { // a higher level holds the remark
             if self.localizedString != localizedString {
-                organization.reportDisagreement("remark in language \(language.isoCode)",
-                                                fileLevel: dataSourceLevel, fileValue: localizedString,
-                                                storedLevel: self.dataSourceLevel,
-                                                storedValue: self.localizedString ?? "")
+                let isoCode: String = language.isoCode
+                overruledValues?.record(.init(organizationID: organization.id, field: "remark in language \(isoCode)",
+                                              fileLevel: dataSourceLevel, fileText: localizedString,
+                                              storedLevel: self.dataSourceLevel,
+                                              storedText: { organization in
+                    organization.localizedRemarks.first { $0.language.isoCode == isoCode }?.localizedString
+                }))
             }
             return false
         }

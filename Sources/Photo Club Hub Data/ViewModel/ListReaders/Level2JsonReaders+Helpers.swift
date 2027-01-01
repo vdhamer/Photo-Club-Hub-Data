@@ -111,19 +111,19 @@ extension Level2JsonReader {
         let fotobondClubNumberID: Int16? = jsonOptionals["nlSpecific"]["fotobondNumber"].exists() ? // FotobondNL clubid
             jsonOptionals["nlSpecific"]["fotobondNumber"].int16Value : nil
 
-        var optionalFields = OrganizationOptionalFields(
+        let optionalFields = OrganizationOptionalFields(
             organizationWebsite: clubWebsite,
             wikipedia: wikipedia,
             fotobondClubNumber: FotobondClubNumber(id: fotobondClubNumberID),
             maintainerEmail: maintainerEmail,
             localizedRemarks: localizedRemarks)
-        optionalFields.fileLevel = .level2
         _ = Organization.findCreateUpdate(context: bgContext,
                                           organizationTypeEnum: OrganizationTypeEnum.club,
                                           idPlus: OrganizationIdPlus(fullName: club.fullName, town: club.town,
                                                                      nickname: club.nickName),
                                           coordinates: coordinates ?? CLLocationCoordinate2DMake(0, 0), // 0,0: none
-                                          optionalFields: optionalFields)
+                                          optionalFields: optionalFields,
+                                          fileLevel: .level2)
     }
 
     /// Loads a member's `optional` block, which contains two kinds of fields:

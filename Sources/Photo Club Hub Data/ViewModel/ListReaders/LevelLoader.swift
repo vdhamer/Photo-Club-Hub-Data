@@ -112,6 +112,10 @@ public enum LevelLoader {
         await loadAllLevel2Clubs(usedContainer: usedContainer,
                                  isBeingTested: isBeingTested,
                                  useOnlyInBundleFile: useOnlyInBundleFile)
+
+        // Stops a Debug build if a club's Level 1 and Level 2 files disagree. Everything has been saved by now.
+        await level1History.overruledValues.reportDisagreements(
+            in: makeBgContext(ctxName: "Level comparison", usedContainer: usedContainer))
     }
 
     // Loads every club that has a Level 2 file, concurrently, and returns when the last one has finished.

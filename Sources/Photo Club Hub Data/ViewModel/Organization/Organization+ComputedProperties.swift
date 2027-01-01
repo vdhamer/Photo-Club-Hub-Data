@@ -58,9 +58,7 @@ extension Organization {
             }
         }
         set {
-            if let newValue, newValue.id != nil {
-                fotobondClubNumber_ = newValue.id! as NSNumber
-            }
+            fotobondClubNumber_ = newValue?.id.map { NSNumber(value: $0) } // nil clears the number
         }
     }
 
