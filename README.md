@@ -34,7 +34,7 @@ flowchart LR
 
 ## Requirements
 
-| | |
+| Item | Requirement |
 |---|---|
 | Swift tools | 6.1 |
 | Platforms | iOS 17+, macOS 14+ |
@@ -95,9 +95,13 @@ For the meaning of each field and the JSON file formats, see the [Photo Club Hub
 
 ### Loading order
 
-**Level 0 is awaited before Level 2 starts.** Not because loading out of order would produce a wrong value: `findCreateUpdateUndefSupported()` passes `isSupported: nil` and `Expertise.update()` only ever promotes false to true, so a sequential Level 2 then Level 0 run ends up correct either way (`LoadOrderIndependenceTest`). The rule is about contention on the `id_` uniqueness constraint: two contexts that cannot see each other's uncommitted insert both create a row, and Core Data settles that collision property by property down in the store, where the promote-only logic does not run, so a promotion can be lost until the next pass, which usually runs at the next launch (`MergePolicyTest`). The HTML app deletes all expertises before every pass, so there the next pass can't correct this. Awaiting Level 0 commits the expertises it declares before the Level 2 fan-out, leaving those loaders nothing to insert. Level 1 is awaited before Level 2 too, for a different reason: see [Fields that Level 1 and Level 2 both supply](#fields-that-level-1-and-level-2-both-supply).
+**The order is Level 0, then Level 1, then Level 2.**
 
-The sequencing is this package's responsibility, not the consuming app's: `LevelLoader.loadAllLevels(usedContainer:)` runs one complete pass — Level 0 awaited to completion, then Level 1, then every Level 2 club loader concurrently — and returns only after the last loader has finished. An app supplies only the container to load into; the background contexts' merge policy is set here rather than by the app, because the apps used to disagree about it and this invariant depends on the sequencing rather than on the policy (see `MergePolicyTest` for characterizing the behavioral options, and `LevelLoaderTest` for the ordering assertion).
+**Level 0 is awaited before Level 2 starts.** Not because loading out of order would produce a wrong value: `findCreateUpdateUndefSupported()` passes `isSupported: nil` and `Expertise.update()` only ever promotes false to true, so a sequential Level 2 then Level 0 run ends up correct either way (`LoadOrderIndependenceTest`). The rule is about contention on the `id_` uniqueness constraint: two contexts that cannot see each other's uncommitted insert both create a row, and Core Data settles that collision property by property down in the data store, where the promote-only logic does not run, so a promotion can be lost until the next pass, which usually runs at the next launch (`MergePolicyTest`).
+
+The HTML app (still) deletes all expertises before every pass, so there the next pass cannot correct this. Awaiting Level 0 commits the expertises it declares before the Level 2 fan-out, leaving those loaders nothing to insert. Level 1 is awaited before Level 2 too, for a different reason: see [Why Level 1 loads first](Documentation/MergingLevels.md#why-level-1-loads-first).
+
+The sequencing is this data package's responsibility, not the consuming app's: `LevelLoader.loadAllLevels(usedContainer:)` runs one complete pass — Level 0 awaited to completion, then Level 1, then every Level 2 club loader concurrently — and returns only after the last loader has finished. An app supplies only the container to load into; the background contexts' merge policy is set in this data package rather than by the app, because the apps used to disagree about it and this invariant depends on the sequencing rather than on the policy (see `MergePolicyTest` for characterizing the behavioral options, and `LevelLoaderTest` for the ordering assertion).
 
 **`loadAllLevels` also takes an optional `level1RootURL`** (Photo-Club-Hub#829), which replaces the built-in `root_` file with a Level 1 root the user named.
 
@@ -108,17 +112,7 @@ The sequencing is this package's responsibility, not the consuming app's: `Level
 
 ### Fields that Level 1 and Level 2 both supply
 
-**The Level 2 value wins** (Data#122, Data#143). A club's Level 1 record and its own Level 2 file can both supply the website, the Wikipedia link, the `maintainerEmail`, the Fotobond number, the coordinates and the remark. The club maintains its Level 2 file itself, so it has the final say.
-
-- **The store keeps one value, and the level that supplied it.** `Organization.organizationWebsiteDataSourceLevel` belongs to `organizationWebsite`, and so on for the other fields. It holds -1 while no file supplies the field. The remark has a row per language, so there the attribute is just `LocalizedRemark.dataSourceLevel`, and Level 2 only overrules Level 1 in the languages it supplies. The rule is in `Organization+DataSourceLevel.swift`.
-- **Level 1 leaves a field alone while Level 2 supplies it.** So loading the same files again saves nothing (`SecondLoadSavesNothingTest`). A field that only Level 1 supplies still follows every edit in the Level 1 file.
-- **Different values stop a Debug build**, so that the maintainer makes both files agree. Otherwise an outdated value in the Level 1 file would go unnoticed.
-- **A field that a file drops is cleared.** This only happens if that file supplied the stored value. A dropped remark is deleted. Coordinates become 0,0, as on a new install, so a pin on Null Island shows that a file lacks its mandatory coordinates.
-- **Going back to the Level 1 value takes two launches.** Each launch loads Level 1 before Level 2, so when Level 2 drops a field, Level 1 has already skipped it. The field stays empty until the next launch, and in a Debug build Level 1 may have reported a difference that no longer exists. Both are accepted, because users hardly notice (`DataSourceLevelTest`).
-- **Loading Level 1 first gives the final value in one pass.** If a club's Level 1 record and its Level 2 file loaded at the same time, neither would see what the other wrote, and Level 1's value could end up in the store. The next pass would correct that, but it usually runs at the next launch. The HTML app deletes all remarks before every pass, so there the next pass can't correct those.
-- **A Level 2 file that is no longer loaded keeps its fields**, until a data refresh. Data#39 is to solve this.
-
-**Log entries don't overrule each other.** The entries of every level are kept, and a loader only touches those of its own level. `LogEntry.originatingDataSourceLevel` is the level whose file the entry comes from, and it never changes. It is always 1 until Level 2 files can have a logbook too (Data#92).
+**If both supply a field, the Level 2 value wins**, because the club maintains the level 2 file itself. This applies to the website, the Wikipedia link, the `maintainerEmail`, the Fotobond number, the coordinates and the remark. Keep the values the same in both files: a Debug build stops if they differ. [Merging Level 1 and Level 2](Documentation/MergingLevels.md) explains how it works, with an example.
 
 ### Level 1 files
 
