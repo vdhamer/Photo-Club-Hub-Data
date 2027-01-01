@@ -36,6 +36,11 @@ before writing or reviewing any of it.
 - If the skill is not installed in your environment, say so rather than proceeding silently, and
   state plainly which concurrency questions you could not settle without compiling and testing.
 
+## Merging Level 1 and Level 2
+
+Before changing how a field from both levels is stored, start with `Documentation/MergingLevels.md`, then `shouldWrite`
+in `Organization+DataSourceLevel.swift`, then `DataSourceLevelTest`.
+
 ## Tests read fixtures, never production JSON
 
 A test that needs a JSON file reads a frozen fixture from `Tests/Photo Club Hub DataTests/JSON/`, not one of the
