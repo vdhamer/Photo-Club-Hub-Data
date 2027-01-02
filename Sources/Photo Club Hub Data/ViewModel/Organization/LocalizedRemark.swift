@@ -134,7 +134,8 @@ extension LocalizedRemark { // expose computed properties (some related to handl
                         localizedString: String,
                         dataSourceLevel: DataSourceLevel?,
                         overruledValues: OverruledValues?) -> Bool { // true if something got updated
-        if let dataSourceLevel, self.dataSourceLevel > dataSourceLevel.rawValue { // a higher level holds the remark
+        if let dataSourceLevel, self.dataSourceLevel > dataSourceLevel.rawValue {
+            // the stored remark came from a higher level
             if self.localizedString != localizedString {
                 let isoCode: String = language.isoCode
                 overruledValues?.record(.init(organizationID: organization.id, field: "remark in language \(isoCode)",

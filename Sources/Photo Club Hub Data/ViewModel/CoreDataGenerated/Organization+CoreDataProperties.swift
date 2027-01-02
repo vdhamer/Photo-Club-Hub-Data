@@ -34,8 +34,8 @@ extension Organization {
     @NSManaged nonisolated public var town_: String?
     @NSManaged nonisolated public var wikipedia: URL?
     // Which level's file supplied the current value of the field that each of these is named after: a DataSourceLevel
-    // raw value, or -1 if no file holds it. Level 1 leaves a field alone while the club's Level 2 file supplies it
-    // (Data#122).
+    // raw value, or -1 if no source file is known.
+    // Level 1 leaves a field alone while the club's Level 2 file supplies it (Data#122).
     @NSManaged nonisolated public var coordinatesDataSourceLevel: Int16
     @NSManaged nonisolated public var fotobondClubNumberDataSourceLevel: Int16
     @NSManaged nonisolated public var maintainerEmailDataSourceLevel: Int16

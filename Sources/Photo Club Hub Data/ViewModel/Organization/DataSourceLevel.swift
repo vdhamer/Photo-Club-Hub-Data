@@ -14,7 +14,7 @@
 /// - `LogEntry.originatingDataSourceLevel`: the level whose file the log entry comes from. This never changes.
 /// - `<field>DataSourceLevel`, such as `Organization.organizationWebsiteDataSourceLevel`, and
 ///   `LocalizedRemark.dataSourceLevel`: the level that supplied the current value.
-///   This can change, and is -1 (`Organization.noDataSourceLevel`) if no file holds the field.
+///   This can change, and is -1 (`Organization.noDataSourceLevel`) if no source file is known.
 ///
 /// Documentation/MergingLevels.md explains why the two differ.
 public enum DataSourceLevel: Int16, Sendable, CaseIterable {

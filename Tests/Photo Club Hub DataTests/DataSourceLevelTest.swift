@@ -103,9 +103,9 @@ struct DataSourceLevelTests {
         #expect(try storedWebsite(in: context) == Self.website1Edited) // latest update in level 1 wins
     }
 
-    @Test("A field that the Level 2 file no longer supplies is cleared, and free for Level 1 again",
+    @Test("A field that the Level 2 file no longer supplies is cleared, and Level 1 can supply it again",
           .usesIfDebugFatalErrorSpy)
-    func droppedLevel2FieldIsFreeAgain() throws {
+    func level1CanSupplyDroppedLevel2Field() throws {
         let context = makeContext()
         let spy = makeIfDebugFatalErrorSpy()
         installIfDebugFatalErrorSpy(spy)
@@ -120,8 +120,8 @@ struct DataSourceLevelTests {
         #expect(try storedWebsite(in: context) == Self.website1) // Level 1 wins because Level 2 withdrew its value
     }
 
-    @Test("Any two levels compare the same way: the higher one holds the field", .usesIfDebugFatalErrorSpy)
-    func higherLevelHoldsField() async throws {
+    @Test("Any two levels compare the same way: the higher one wins", .usesIfDebugFatalErrorSpy)
+    func higherLevelWins() async throws {
         let context = makeContext()
         let spy = makeIfDebugFatalErrorSpy()
         installIfDebugFatalErrorSpy(spy)
@@ -136,7 +136,7 @@ struct DataSourceLevelTests {
         })
         #expect(try storedWebsite(in: context) == Self.website3)
 
-        load(.level3, website: nil, into: context) // Level 3 lets go of it
+        load(.level3, website: nil, into: context) // Level 3 no longer supplies it
         load(.level0, website: Self.website0, into: context)
         #expect(try storedWebsite(in: context) == Self.website0)
     }

@@ -36,7 +36,7 @@ extension Organization {
     ///     nil means the caller isn't passing on a file's fields: it only looks up or creates the organization,
     ///     or makes a sample one for a preview or test.
     ///     It writes what it supplies, and missing coordinates or optional fields stay unchanged.
-    ///   - overruledValues: Collects the values that aren't stored because a higher level holds the field.
+    ///   - overruledValues: Collects the values that aren't stored because the current value came from a higher level.
     ///     nil if nothing compares them afterwards.
     public static func findCreateUpdate(context: NSManagedObjectContext, // can be foreground or background context
                                         organizationTypeEnum: OrganizationTypeEnum,
@@ -161,8 +161,9 @@ extension Organization {
         // allow small rounding differences in double (instead of using != for Doubles)
         let deltaCoordinates = abs(self.latitude_  - coordinates.latitude) +
                                abs(self.longitude_ - coordinates.longitude)
-        // A file that lets go of the coordinates resets them to (0,0). A marker on Null Island shows that a file lacks
-        // its mandatory coordinates, just like on a new install. If Level 1 has them, they arrive on the next launch.
+        // A file that no longer supplies the coordinates resets them to (0,0).
+        // A marker on Null Island shows that a file lacks its mandatory coordinates, just like on a new install.
+        // If Level 1 has them, they arrive on the next launch.
         if shouldWrite("coordinates", \.coordinatesDataSourceLevel, fileLevel: fileLevel,
                        isSupplied: coordinatesProvided, isDifferent: deltaCoordinates > 0.000001,
                        fileText: "\(coordinates.latitude), \(coordinates.longitude)",
@@ -197,15 +198,16 @@ extension Organization {
                 modified = true }
         }
 
-        // Clear a stored website that has since been listed as bad. No level holds the field after that, so the file
-        // being loaded can supply another website right away, even if a higher level supplied the bad one.
+        // Clear a stored website that has since been listed as bad.
+        // The field has no source file after that, so the file being loaded can supply another website right away,
+        // even if a higher level supplied the bad one.
         if let storedWebsite = self.organizationWebsite, isBadListed(storedWebsite) {
             self.organizationWebsite = nil
             self.organizationWebsiteDataSourceLevel = Self.noDataSourceLevel
             modified = true }
 
         // This check runs for every caller, because a Level 2 file can supply a website that Level 1 lists as bad.
-        // A bad website counts as not supplied, so a Level 2 file that only has a bad one lets go of the field.
+        // A bad website counts as not supplied, so a Level 2 file that only has a bad one no longer supplies the field.
         let website: URL? = optionalFields.organizationWebsite.flatMap { isBadListed($0) ? nil : $0 }
         if shouldWrite("website", \.organizationWebsiteDataSourceLevel, fileLevel: fileLevel,
                        isSupplied: website != nil, isDifferent: self.organizationWebsite != website,
@@ -229,7 +231,7 @@ extension Organization {
 
         // Only a non-empty address counts as supplied (Data#123).
         // nil means the file has no key, and "" counts as no key.
-        // A file that held the address and now has none clears it, as for the other fields.
+        // A file that supplied the address and now has none clears it, as for the other fields.
         let maintainerEmail: String? = optionalFields.maintainerEmail.flatMap { $0.isEmpty ? nil : $0 }
         if shouldWrite("maintainerEmail", \.maintainerEmailDataSourceLevel, fileLevel: fileLevel,
                        isSupplied: maintainerEmail != nil, isDifferent: self.maintainerEmail != maintainerEmail,

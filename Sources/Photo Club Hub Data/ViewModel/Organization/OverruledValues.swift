@@ -7,10 +7,10 @@
 
 import CoreData // for NSManagedObjectContext
 
-/// The values that one load pass didn't store, because a higher data level pins the field at a different value.
+/// The values that one load pass didn't store, because a higher level supplied a different value.
 ///
 /// While Level 1 loads, the store still has what Level 2 supplied during an earlier loading pass.
-/// The club's Level 2 file may have changed since then, so it is too early to know whether the two files currently disagree.
+/// The club's Level 2 file may have changed since then, so it is too early to know whether the two files disagree.
 /// So an overruled value is only recorded here, and `reportDisagreements` compares it with the stored value once
 /// Level 2 has loaded.
 ///
