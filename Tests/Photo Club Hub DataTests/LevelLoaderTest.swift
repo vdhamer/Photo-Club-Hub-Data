@@ -159,6 +159,30 @@ struct LevelLoaderTests {
         }
     }
 
+    // OverruledValuesTest calls this comparison itself, so this checks that a load pass does so too.
+    // A museum has no Level 2 file, so nothing in the second pass replaces the website that this test stores.
+    @Test("A load pass ends by comparing the values that Level 2 overruled", .usesIfDebugFatalErrorSpy)
+    func passComparesOverruledValues() async throws {
+        let spy = makeIfDebugFatalErrorSpy()
+        installIfDebugFatalErrorSpy(spy)
+        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+
+        let container = PersistenceController(inMemory: true).container
+        await LevelLoader.loadAllLevels(usedContainer: container, isBeingTested: true, useOnlyInBundleFile: true)
+
+        let request = NSFetchRequest<Organization>(entityName: "Organization")
+        let museum = try #require(try container.viewContext.fetch(request).first {
+            $0.organizationType.organizationTypeName == OrganizationTypeEnum.museum.rawValue
+            && $0.organizationWebsite != nil
+        })
+        museum.organizationWebsite = URL(string: "https://www.example.com/level2")
+        museum.organizationWebsiteDataSourceLevel = DataSourceLevel.level2.rawValue
+        try container.viewContext.save()
+
+        await LevelLoader.loadAllLevels(usedContainer: container, isBeingTested: true, useOnlyInBundleFile: true)
+        #expect(spy.messages.contains { $0.contains("\(museum.fullName) has a different website") })
+    }
+
     @Test("Every organization name, town, nickname and remark, and every photographer name, uses plain typography")
     func namesStoredWithPlainTypography() async {
         // Data#100: the Level 1 files may write "’s-Gravenzande" or "MOMus–Thessaloniki", but the store holds the

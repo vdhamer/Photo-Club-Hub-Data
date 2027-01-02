@@ -49,11 +49,19 @@ struct DataSourceLevelTests {
     private static let website2 = URL(string: "https://www.example.com/level2")!
     private static let website3 = URL(string: "https://www.example.com/level3")!
 
-    private func load(_ level: DataSourceLevel, website: URL?, into context: NSManagedObjectContext) {
-        var optionalFields = OrganizationOptionalFields(organizationWebsite: website)
-        optionalFields.fileLevel = level
+    private func load(_ level: DataSourceLevel, website: URL?, overruledValues: OverruledValues? = nil,
+                      into context: NSManagedObjectContext) {
         _ = Organization.findCreateUpdate(context: context, organizationTypeEnum: .club, idPlus: Self.templateMax,
-                                          optionalFields: optionalFields)
+                                          optionalFields: OrganizationOptionalFields(organizationWebsite: website),
+                                          fileLevel: level, overruledValues: overruledValues)
+    }
+
+    // One launch, in the app's order: Level 1, then Level 2, then the comparison (LevelLoader.loadAllLevels).
+    private func launch(level1Website: URL?, level2Website: URL?, into context: NSManagedObjectContext) async {
+        let overruledValues = OverruledValues()
+        load(.level1, website: level1Website, overruledValues: overruledValues, into: context)
+        load(.level2, website: level2Website, into: context)
+        await overruledValues.reportDisagreements(in: context)
     }
 
     private func storedWebsite(in context: NSManagedObjectContext) throws -> URL? {
@@ -65,14 +73,14 @@ struct DataSourceLevelTests {
 
     @Test("A field that Level 2 supplies stays Level 2's, and a different Level 1 value stops a Debug build",
           .usesIfDebugFatalErrorSpy)
-    func level1DisagreementStopsDebug() throws {
+    func level1DisagreementStopsDebug() async throws {
         let context = makeContext()
         let spy = makeIfDebugFatalErrorSpy()
         installIfDebugFatalErrorSpy(spy)
         defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
 
         load(.level2, website: Self.website2, into: context)
-        load(.level1, website: Self.website1, into: context)
+        await launch(level1Website: Self.website1, level2Website: Self.website2, into: context)
 
         #expect(spy.messages.contains {
             $0.contains("Template Club With Maximal Data has a different website in Level 1 than in Level 2")
@@ -113,14 +121,16 @@ struct DataSourceLevelTests {
     }
 
     @Test("Any two levels compare the same way: the higher one holds the field", .usesIfDebugFatalErrorSpy)
-    func higherLevelHoldsField() throws {
+    func higherLevelHoldsField() async throws {
         let context = makeContext()
         let spy = makeIfDebugFatalErrorSpy()
         installIfDebugFatalErrorSpy(spy)
         defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
 
         load(.level3, website: Self.website3, into: context) // a higher level that would have more authority
-        load(.level0, website: Self.website0, into: context) // a lower level that disagrees
+        let overruledValues = OverruledValues()
+        load(.level0, website: Self.website0, overruledValues: overruledValues, into: context) // it disagrees
+        await overruledValues.reportDisagreements(in: context)
         #expect(spy.messages.contains {
             $0.contains("Template Club With Maximal Data has a different website in Level 0 than in Level 3")
         })
@@ -131,34 +141,52 @@ struct DataSourceLevelTests {
         #expect(try storedWebsite(in: context) == Self.website0)
     }
 
-    // The tests above load the levels in whatever order makes their point.
-    // A launch always loads Level 1 before Level 2 (LevelLoader.loadAllLevels), and this test follows that order.
-    @Test("In the app's load order, a Level 1 value arrives one launch after Level 2 drops the field",
-          .usesIfDebugFatalErrorSpy)
-    func level1ValueArrivesOneLaunchLate() throws {
+    @Test("When both files change to the same new website, a Debug build doesn't stop", .usesIfDebugFatalErrorSpy)
+    func sameChangeInBothFilesIsNoDisagreement() async throws {
         let context = makeContext()
         let spy = makeIfDebugFatalErrorSpy()
         installIfDebugFatalErrorSpy(spy)
         defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
 
-        load(.level1, website: Self.website1, into: context) // launch 1
+        await launch(level1Website: Self.website1, level2Website: Self.website1, into: context)
+        await launch(level1Website: Self.website1Edited, level2Website: Self.website1Edited, into: context)
+
+        #expect(!spy.messages.contains { $0.contains("Template Club With Maximal Data") })
+        #expect(try storedWebsite(in: context) == Self.website1Edited)
+    }
+
+    @Test("Two spellings of one website are no disagreement", .usesIfDebugFatalErrorSpy)
+    func spellingIsNoDisagreement() async throws {
+        let context = makeContext()
+        let spy = makeIfDebugFatalErrorSpy()
+        installIfDebugFatalErrorSpy(spy)
+        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+
+        let otherSpelling = URL(string: "http://example.com/level2/") // the same website as website2
         load(.level2, website: Self.website2, into: context)
+        await launch(level1Website: otherSpelling, level2Website: Self.website2, into: context)
+
+        #expect(!spy.messages.contains { $0.contains("Template Club With Maximal Data") })
+        #expect(try storedWebsite(in: context) == Self.website2)
+    }
+
+    @Test("In the app's load order, a Level 1 value arrives one launch after Level 2 drops the field",
+          .usesIfDebugFatalErrorSpy)
+    func level1ValueArrivesOneLaunchLate() async throws {
+        let context = makeContext()
+        let spy = makeIfDebugFatalErrorSpy()
+        installIfDebugFatalErrorSpy(spy)
+        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+
+        await launch(level1Website: Self.website1, level2Website: Self.website2, into: context)
         #expect(try storedWebsite(in: context) == Self.website2) // Level 2 wins because it is higher
 
-        load(.level1, website: Self.website1, into: context) // launch 2, whereby Level 2 file drops its website
-        load(.level2, website: nil, into: context)
+        await launch(level1Website: Self.website1, level2Website: nil, into: context) // Level 2 file drops its website
         #expect(try storedWebsite(in: context) == nil)
-        // Level 1 still found the field held at level 2, so a Debug build stopped on a disagreement that the Level 2
-        // file had already resolved. This false alarm is accepted (Data#143).
-        #expect(spy.messages.contains {
-            $0.contains("Template Club With Maximal Data has a different website in Level 1 than in Level 2")
-        })
 
-        let messageCount: Int = spy.messages.count
-        load(.level1, website: Self.website1, into: context) // launch 3
-        load(.level2, website: nil, into: context)
+        await launch(level1Website: Self.website1, level2Website: nil, into: context)
         #expect(try storedWebsite(in: context) == Self.website1)
-        #expect(spy.messages.count == messageCount)
+        #expect(!spy.messages.contains { $0.contains("Template Club With Maximal Data") })
     }
 
     @Test("When Level 1 lists Level 2's website as bad, Level 1's own website arrives in the same load",
@@ -173,9 +201,8 @@ struct DataSourceLevelTests {
 
         var optionalFields = OrganizationOptionalFields(organizationWebsite: Self.website1)
         optionalFields.badWebsites = [Self.website2.absoluteString] // the Level 1 file was edited
-        optionalFields.fileLevel = .level1
         _ = Organization.findCreateUpdate(context: context, organizationTypeEnum: .club, idPlus: Self.templateMax,
-                                          optionalFields: optionalFields)
+                                          optionalFields: optionalFields, fileLevel: .level1)
         #expect(try storedWebsite(in: context) == Self.website1)
 
         load(.level2, website: Self.website2, into: context) // the Level 2 file still has the bad website
@@ -192,11 +219,8 @@ struct DataSourceLevelTests {
 
     private func load(_ level: DataSourceLevel, coordinates: CLLocationCoordinate2D?,
                       into context: NSManagedObjectContext) {
-        var optionalFields = OrganizationOptionalFields()
-        optionalFields.fileLevel = level
         _ = Organization.findCreateUpdate(context: context, organizationTypeEnum: .club, idPlus: Self.templateMax,
-                                          coordinates: coordinates ?? Self.nullIsland,
-                                          optionalFields: optionalFields)
+                                          coordinates: coordinates ?? Self.nullIsland, fileLevel: level)
     }
 
     private func isStored(_ pin: CLLocationCoordinate2D, in context: NSManagedObjectContext) throws -> Bool {
@@ -244,10 +268,9 @@ struct DataSourceLevelTests {
 
     private func load(_ level: DataSourceLevel, dutchRemark: String?, into context: NSManagedObjectContext) {
         let remarks: [JSON] = dutchRemark.map { [JSON(["language": "NL", "value": $0])] } ?? []
-        var optionalFields = OrganizationOptionalFields(localizedRemarks: remarks)
-        optionalFields.fileLevel = level
         _ = Organization.findCreateUpdate(context: context, organizationTypeEnum: .club, idPlus: Self.templateMax,
-                                          optionalFields: optionalFields)
+                                          optionalFields: OrganizationOptionalFields(localizedRemarks: remarks),
+                                          fileLevel: level)
     }
 
     private func storedRemarks(in context: NSManagedObjectContext) throws -> [String] {
