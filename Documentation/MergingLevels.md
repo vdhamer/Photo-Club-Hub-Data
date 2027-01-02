@@ -17,8 +17,9 @@ A club's Level 1 data record and the club's own Level 2 file's club header can b
 | `remark` | `LocalizedRemark.dataSourceLevel`: one per language, because each language is a row of its own |
 
 The data store keeps one value per field, but does record the level of the file that supplied it: the field's **data source level**.
-We say that this level *holds* the field. A data source level of -1 means that no file holds the field.
-It can still have a value, for example when test code isn't loading a file and is not testing which level is supposed to win.
+If both levels supply the same value, it counts as coming from the higher level.
+A data source level of -1 means that the field has no value, or that no source file is known.
+In the second case it does have a value, for example when test code isn't loading a file and is not testing which level is supposed to win.
 
 Because a remark has one per language, Level 2 only overrules Level 1 in the languages it supplies.
 If Level 2 only has a Dutch remark, an English version from Level 1 stays. Nothing checks whether the two languages say the same.
@@ -28,37 +29,37 @@ If Level 2 only has a Dutch remark, an English version from Level 1 stays. Nothi
 The Level 1 and Level 2 readers pass the level of the file they are loading to `Organization.findCreateUpdate` as `fileLevel`.
 For each field, `shouldWrite` (in `Organization+DataSourceLevel.swift`) then decides what needs to happen:
 
-| The field is initially held by | The file has a value | The file has no value |
+| The current value came from | The file has a value | The file has no value |
 |---|---|---|
-| no file (-1) | The value is stored, and the file's level now holds the field. | Nothing changes. |
-| a lower level | The value is stored, and the file's level now holds the field. | Nothing changes. |
-| the file's own level | The value is stored, and the file's level still holds the field. | The file dropped the field: it is cleared, and its level becomes -1. |
+| no known file (-1) | The value is stored, together with the file's level. | Nothing changes. |
+| a lower level | The value is stored, together with the file's level. | Nothing changes. |
+| the file's own level | The value is stored, and its level stays the same. | The file dropped the field: it is cleared, and its level becomes -1. |
 | a higher level | Nothing changes. If the values still differ once Level 2 has loaded, [a Debug build stops](#the-debug-stop). | Nothing changes. |
 
-- **Level 1 skips a field that Level 2 holds.** Otherwise every launch would write Level 1's value and then Level 2's value back, and the app would merge both saves into its `viewContext` on the main thread (vdhamer/Photo-Club-Hub#905).
+- **Level 1 skips a field whose value came from Level 2.** Otherwise every launch would write Level 1's value and then Level 2's value back, and the app would merge both saves into its `viewContext` on the main thread (vdhamer/Photo-Club-Hub#905).
 - **Only changes are written.** So loading the same files again saves nothing.
 - **"Cleared" depends on the field.** A remark's row is deleted. Coordinates become (0,0), as on a new install, so a marker on Null Island shows that a file lacks its mandatory coordinates. The other fields become nil.
-- **A website listed in `badWebsites` counts as no value.** If the stored website gets listed, it is cleared right away and no level holds it. Level 1's own website then arrives in the same load.
+- **A website listed in `badWebsites` counts as no value.** If the stored website gets listed, it is cleared right away, and its level becomes -1. Level 1's own website then arrives in the same load.
 
-## Example: one website through seven launches
+## Example: one website through 7 launches
 
-A, B and C are different websites. A dash means that the file has no website. A Debug build stores the same values, but stops at the end of launch 4, because B and C differ.
+`site1`, `site1-new` and `site2` are different websites, named after the level that supplies them. A dash means that the file has no website. `nil` means that no website is stored, so the app shows none. The data source level is the value of `organizationWebsiteDataSourceLevel` after the launch. A Debug build stores the same values, but stops at the end of launch #4, because `site1-new` and `site2` differ.
 
-| Launch | Level 1 file | Level 2 file | Stored and shown | Its level | What happened |
+| Launch | Level 1 file | Level 2 file | Stored and shown | Data source level | What happened |
 |:---:|:---:|:---:|:---:|:---:|---|
-| 1 | A | – | A | 1 | Level 1 supplies the website. |
-| 2 | **B** | – | B | 1 | An edit in Level 1 arrives. |
-| 3 | B | **C** | C | 2 | The club adds its own website, which wins. |
-| 4 | B | C | C | 2 | Level 1 skips the website, so nothing is saved. |
-| 5 | B | **–** | none | -1 | The club removed its website. Level 1 still skipped it, and then Level 2 let go of it. |
-| 6 | B | – | B | 1 | Level 1's website is back. |
-| 7 | **–** | – | none | -1 | Level 1 removed it too. |
+| #1 | `site1` | – | `site1` | 1 | Level 1 supplies the website. |
+| #2 | **`site1-new`** | – | `site1-new` | 1 | An edit in Level 1 arrives. |
+| #3 | `site1-new` | **`site2`** | `site2` | 2 | The club adds its own website, which wins. |
+| #4 | `site1-new` | `site2` | `site2` | 2 | Level 1's website is ignored, because the stored one came from Level 2. Level 2 then supplies the same website again, so nothing is saved. |
+| #5 | `site1-new` | **–** | `nil` | -1 | The club removed its website. Level 1 still skipped it, and then Level 2 cleared it. |
+| #6 | `site1-new` | – | `site1-new` | 1 | Level 1's website is back. |
+| #7 | **–** | – | `nil` | -1 | Level 1 removed it too. |
 
 ## What follows from the rule
 
 ### Going back to the Level 1 value takes two launches
 
-See launches 5 and 6. Each launch loads Level 1 before Level 2, so Level 1 skips the field before Level 2 lets go of it. The store doesn't keep the value that lost, so Level 1's value can only return when its file is loaded again.
+See launches #5 and #6. Each launch loads Level 1 before Level 2, so Level 1 skips the field before Level 2 clears it. The store doesn't keep the value that lost, so Level 1's value can only return when its file is loaded again.
 
 We accept this, because it is rare and users hardly notice it. A data refresh starts with an empty store, so it gives the final result at once. The alternative was to store one record per level and combine them when reading. That would add Core Data fields that every developer has to understand (Data#143).
 
@@ -75,7 +76,7 @@ A Debug build stops if Level 1 and Level 2 supply different values: "Make both J
 - **The files are compared once Level 2 has loaded.** While Level 1 loads, the store still has Level 2's value from an earlier launch, and the club may have changed its file since then. So Level 1 only records which of its values were overruled (`OverruledValues`). At the end of the pass, each one is compared with what is stored by then.
 - **Everything has been saved by then.** One message lists all differences, for all clubs.
 - **Two spellings of one website are not a difference**, such as with and without a trailing slash.
-- **A new difference can be noticed one launch late.** When Level 2 first supplies another value (launch 3 in the example), Level 1 loaded before that and nothing was overruled yet.
+- **A new difference can be noticed one launch late.** When Level 2 first supplies another value (launch #3 in the example), Level 1 loaded before that and nothing was overruled yet.
 
 ## Why log entries work differently
 
@@ -87,7 +88,7 @@ A field has one current value, so the levels compete for it. A logbook is a hist
 | Meaning | the level that supplied the current value | the level whose file the entry comes from |
 | Can it change? | yes | never |
 | If both levels supply something | the higher level's value is kept | all entries are kept |
-| A loader may change | fields that its own or a lower level holds, or that no file holds | only the entries of its own level |
+| A loader may change | fields whose value came from its own or a lower level, or from no known file | only the entries of its own level |
 
 A loader must leave the entries of other levels alone, because an entry's `position` only counts within the files of one level.
 
@@ -95,8 +96,8 @@ Today every entry comes from Level 1. Data#92 lets Level 2 files have a logbook 
 
 ## Known limits
 
-- **A Level 2 file that is no longer loaded keeps holding its fields**, until a data refresh. If Level 1 has other values, a Debug build stops at every launch. Data#39 is to solve this.
-- **A value from before Data 3.12.0 that no file supplies anymore stays**, until a data refresh. No level holds it, so nothing clears it.
+- **The values from a Level 2 file that is no longer loaded stay**, until a data refresh. If Level 1 has other values, a Debug build stops at every launch. Data#39 is to solve this.
+- **A value from before Data 3.12.0 that no file supplies anymore stays**, until a data refresh. Its source file isn't known, so nothing clears it.
 
 ## Where to look
 
