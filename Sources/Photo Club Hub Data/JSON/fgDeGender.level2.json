@@ -419,6 +419,7 @@
                 "familyName": "Franssen"
             },
             "optional": {
+                "birthday": "9999-09-05",
                 "level3URL": "https://www.fcDeGender.nl/portfolios/Miep_Franssen/",
                 "status": {
                     "isHonoraryMember": true
