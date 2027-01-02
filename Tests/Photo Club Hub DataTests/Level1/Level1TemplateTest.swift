@@ -51,9 +51,7 @@ import Foundation   // for URL
     @Test("A value that isn't a JSON boolean stops a Debug build, and a Release build reads it as false",
           .usesIfDebugFatalErrorSpy)
     func nonBooleanStopsDebug() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "TemplateFlagBadTest")
         #expect(spy.messages.contains { $0.contains("Quoted Template Club has a value for isTemplate") })
@@ -64,9 +62,7 @@ import Foundation   // for URL
     @Test("isTemplate in a file not named Template* stops a Debug build, and a Release build reads it as false",
           .usesIfDebugFatalErrorSpy)
     func misplacedFlagStopsDebug() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "misplacedTemplateTest")
         #expect(spy.messages.contains { $0.contains("Copied Template Club has isTemplate in misplacedTemplateTest") })

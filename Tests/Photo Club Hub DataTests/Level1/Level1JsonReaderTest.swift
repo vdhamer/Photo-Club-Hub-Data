@@ -151,7 +151,7 @@ private let isBeingTested = true
     //
     // These two test data files exist only for this test. That matters:
     //   * The include tree is ACYCLIC — the cyclic case (recursionA ⇄ recursionB) is exercised end-to-end
-    //     by cyclicIncludeTerminates() below, which installs an IfDebugFatalErrorSpy so the loop guard's
+    //     by cyclicIncludeTerminates() below, whose trait installs an IfDebugFatalErrorSpy so the loop guard's
     //     DEBUG-mode fatalError is recorded instead of crashing the test run.
     //   * The file names are ones the APP never loads, so they can't collide with the app's concurrent
     //     background loading in the shared (global) level1History — a collision there also triggers a fatalError
@@ -220,7 +220,7 @@ private let isBeingTested = true
     // the revisit of recursionA and cut the recursion short instead of looping forever.
     //
     // In a DEBUG (test) build, this guard reacts with ifDebugFatalError, a hard fatalError that would
-    // kill the test run. So this test installs an IfDebugFatalErrorSpy: while installed,
+    // kill the test run. So this test's trait installs an IfDebugFatalErrorSpy: while installed,
     // ifDebugFatalError records its message and returns (the RELEASE-mode path) instead of crashing.
     // As a bonus, the spy lets the test assert that the loop guard actually fired.
     //
@@ -231,9 +231,7 @@ private let isBeingTested = true
           .usesIfDebugFatalErrorSpy)
     func cyclicIncludeTerminates() async {
 
-        let spy = makeIfDebugFatalErrorSpy() // keeps the loop guard's fatalError from killing the test run
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy // keeps the loop guard's fatalError from killing the test run
 
         let bgContext = makeBackgroundContext(named: "recursionATest")
         await Level1JsonReader.load(bgContext: bgContext,
@@ -334,9 +332,7 @@ private let isBeingTested = true
           .usesIfDebugFatalErrorSpy)
     func missingBundledCopyReportedWhenBundleIsOnlySource() async {
 
-        let spy = makeIfDebugFatalErrorSpy() // records the DEBUG-mode trap instead of crashing the test run
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy // records the DEBUG-mode trap instead of crashing the test run
 
         let bgContext = makeBackgroundContext(named: "notBundledEitherTest")
         await Level1JsonReader.load(bgContext: bgContext,

@@ -29,9 +29,7 @@ import Testing
 
     @Test("Malformed input returns nil and fires diagnostic", .usesIfDebugFatalErrorSpy)
     func malformedInputReturnsNil() {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         let result = "not-a-date".extractDate()
 
@@ -43,9 +41,7 @@ import Testing
     // The last two aren't real calendar days.
     @Test("A date not written as YYYY-MM-DD, or not a real date, is malformed", .usesIfDebugFatalErrorSpy)
     func looseOrImpossibleDateIsMalformed() {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         for text in ["2026-2-3", "26-10-29", "2026-13-01", "2026-02-29"] {
             #expect(text.extractDate() == nil, "\(text)")
@@ -56,9 +52,7 @@ import Testing
     // "?" once meant "unknown date". Nothing uses it, and a missing key already means that.
     @Test("A question mark as a value is illegal", .usesIfDebugFatalErrorSpy)
     func questionMarkIsMalformed() {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         #expect("?".extractDate() == nil)
         #expect(spy.messages.contains { $0.contains("Illegal date value \"?\"") })

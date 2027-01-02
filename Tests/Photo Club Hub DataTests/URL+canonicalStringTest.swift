@@ -44,9 +44,7 @@ struct CanonicalStringTests {
 
     @Test("Unparseable URL falls back to trimmed, lowercased text and fires diagnostic", .usesIfDebugFatalErrorSpy)
     func unparseableUrlFallsBack() throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         let url = try #require(URL(string: "https://FcDeGender.nl:99999/Members/")) // port 99999 out of range
 

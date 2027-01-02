@@ -133,9 +133,7 @@ private let isBeingTested = true
     @Test("A minimumDataPackageVersion that is not a version is reported and ignored",
           .usesIfDebugFatalErrorSpy)
     func malformedVersionIsIgnored() async {
-        let spy = makeIfDebugFatalErrorSpy() // records the DEBUG-mode trap instead of crashing the test run
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy // records the DEBUG-mode trap instead of crashing the test run
 
         let history = await load("minimumVersionBadTest")
 

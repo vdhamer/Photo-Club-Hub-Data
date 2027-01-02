@@ -18,16 +18,14 @@ struct Level1LogbookBadDataTests {
 
     // MARK: - Entries that break the rules
 
-    // The tests below install a spy, which makes ifDebugFatalError record its message and return.
+    // The trait of the tests below installs a spy, which makes ifDebugFatalError record its message and return.
     // That is what a Release build does, so they show both builds: Debug stops, and Release keeps the entry.
     // Every other test loads files with complete entries and has no spy, so a false alarm would stop the test run.
 
     @Test("A missing date stops a Debug build, and a Release build keeps the entry and its key",
           .usesIfDebugFatalErrorSpy)
     func missingDateStopsDebugAndKeepsEntry() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains { $0.contains("Log entry in No Date Club has no date") })
@@ -42,9 +40,7 @@ struct Level1LogbookBadDataTests {
     @Test("A malformed date stops a Debug build, and a Release build keeps the entry and its key",
           .usesIfDebugFatalErrorSpy)
     func malformedDateStopsDebugAndKeepsEntry() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains { $0.contains("Illegal date value \"29-10-2026\"") })
@@ -58,9 +54,7 @@ struct Level1LogbookBadDataTests {
     @Test("A blank or missing author or text stops a Debug build, and a Release build shows a placeholder",
           .usesIfDebugFatalErrorSpy)
     func blankFieldsStopDebugAndShowPlaceholder() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         // Each entry breaks exactly one rule, so each of the checks in checkRequiredKeys() must fire on its own:
@@ -78,9 +72,7 @@ struct Level1LogbookBadDataTests {
     @Test("A leftover isFormerClub stops a Debug build, and a Release build ignores it",
           .usesIfDebugFatalErrorSpy)
     func leftoverKeyStopsDebugAndIsIgnored() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains { $0.contains("Log entry in Leftover Key Club has isFormerClub") })
@@ -95,9 +87,7 @@ struct Level1LogbookBadDataTests {
     @Test("A status that isn't a string or a known value stops a Debug build, and a Release build ignores it",
           .usesIfDebugFatalErrorSpy)
     func badStatusStopsDebugAndIsIgnored() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains { $0.contains("in Boolean Status Club has a status that isn't a string") })
@@ -114,9 +104,7 @@ struct Level1LogbookBadDataTests {
     @Test("A date more than a day before the entry above it stops a Debug build, and a Release build keeps both",
           .usesIfDebugFatalErrorSpy)
     func dateGoingBackStopsDebug() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains {
@@ -133,9 +121,7 @@ struct Level1LogbookBadDataTests {
     @Test("A date that isn't written as YYYY-MM-DD stops a Debug build, and a Release build keeps the entry",
           .usesIfDebugFatalErrorSpy)
     func looseDateStopsDebug() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains { $0.contains("Illegal date value \"2026-2-3\"") })
@@ -149,9 +135,7 @@ struct Level1LogbookBadDataTests {
     @Test("A badWebsites that isn't an array stops a Debug build, and a Release build blocks nothing",
           .usesIfDebugFatalErrorSpy)
     func badWebsitesNotAnArrayStopsDebug() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains { $0.contains("badWebsites in Bad Website List Club isn't a valid array") })
@@ -161,9 +145,7 @@ struct Level1LogbookBadDataTests {
     // A Release build stores every string as written, and drops what isn't a string, because it can't be stored.
     @Test("Each unusable entry in badWebsites stops a Debug build", .usesIfDebugFatalErrorSpy)
     func unusableBadWebsiteEntriesStopDebug() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "logbookBadEntriesTest")
         #expect(spy.messages.contains { $0.contains("Bad Website Entries Club holds 42, which isn't a string") })
@@ -180,9 +162,7 @@ struct Level1LogbookBadDataTests {
     @Test("A logbook, badWebsites or isTemplate in a Level 2 file stops a Debug build, and a Release build ignores it",
           .usesIfDebugFatalErrorSpy)
     func level2LogbookKeysStopDebug() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await Level2JsonReader.load(bgContext: store.makeBackgroundContext(),
                                     organizationIdPlus: OrganizationIdPlus(fullName: "Level 2 Keys Club",

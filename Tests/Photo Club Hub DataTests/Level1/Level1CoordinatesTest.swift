@@ -19,9 +19,7 @@ struct Level1CoordinatesTests {
           .usesIfDebugFatalErrorSpy,
           arguments: ["No Coordinates Club", "No Longitude Club"])
     func missingCoordinatesStopDebug(fullName: String) async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await store.loadLevel1File(fileName: "coordinatesMissingTest")
         #expect(spy.messages.contains { $0.contains("\(fullName) has no `coordinates`") })

@@ -75,9 +75,7 @@ struct DataSourceLevelTests {
           .usesIfDebugFatalErrorSpy)
     func level1DisagreementStopsDebug() async throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         load(.level2, website: Self.website2, into: context)
         await launch(level1Website: Self.website1, level2Website: Self.website2, into: context)
@@ -91,9 +89,7 @@ struct DataSourceLevelTests {
     @Test("A Level 1 edit arrives for a field that the Level 2 file doesn't supply", .usesIfDebugFatalErrorSpy)
     func level1EditArrives() throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         load(.level1, website: Self.website1, into: context)
         load(.level2, website: nil, into: context)
@@ -107,9 +103,7 @@ struct DataSourceLevelTests {
           .usesIfDebugFatalErrorSpy)
     func level1CanSupplyDroppedLevel2Field() throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         load(.level2, website: Self.website2, into: context)
         load(.level2, website: nil, into: context) // the Level 2 file dropped its website
@@ -123,9 +117,7 @@ struct DataSourceLevelTests {
     @Test("Any two levels compare the same way: the higher one wins", .usesIfDebugFatalErrorSpy)
     func higherLevelWins() async throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         load(.level3, website: Self.website3, into: context) // a higher level that would have more authority
         let overruledValues = OverruledValues()
@@ -144,9 +136,7 @@ struct DataSourceLevelTests {
     @Test("When both files change to the same new website, a Debug build doesn't stop", .usesIfDebugFatalErrorSpy)
     func sameChangeInBothFilesIsNoDisagreement() async throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await launch(level1Website: Self.website1, level2Website: Self.website1, into: context)
         await launch(level1Website: Self.website1Edited, level2Website: Self.website1Edited, into: context)
@@ -158,9 +148,7 @@ struct DataSourceLevelTests {
     @Test("Two spellings of one website are no disagreement", .usesIfDebugFatalErrorSpy)
     func spellingIsNoDisagreement() async throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         let otherSpelling = URL(string: "http://example.com/level2/") // the same website as website2
         load(.level2, website: Self.website2, into: context)
@@ -174,9 +162,7 @@ struct DataSourceLevelTests {
           .usesIfDebugFatalErrorSpy)
     func level1ValueArrivesOneLaunchLate() async throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         await launch(level1Website: Self.website1, level2Website: Self.website2, into: context)
         #expect(try storedWebsite(in: context) == Self.website2) // Level 2 wins because it is higher
@@ -193,9 +179,7 @@ struct DataSourceLevelTests {
           .usesIfDebugFatalErrorSpy)
     func badLevel2WebsiteIsReplaced() throws {
         let context = makeContext()
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         load(.level2, website: Self.website2, into: context)
 

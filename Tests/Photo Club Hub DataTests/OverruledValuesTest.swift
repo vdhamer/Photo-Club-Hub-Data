@@ -62,9 +62,7 @@ struct OverruledValuesTests {
     @Test("No stop when both files changed every shared field to the same new value", .usesIfDebugFatalErrorSpy)
     func sameChangeInBothFiles() async throws {
         let container = PersistenceController(inMemory: true).container
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         loadOtherLevel2Values(into: container)
         let overruledValues: OverruledValues = await loadLevel1Fixture(into: container)
@@ -83,9 +81,7 @@ struct OverruledValuesTests {
     @Test("One stop that names every shared field on which the files still disagree", .usesIfDebugFatalErrorSpy)
     func realDisagreement() async throws {
         let container = PersistenceController(inMemory: true).container
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         loadOtherLevel2Values(into: container)
         let overruledValues: OverruledValues = await loadLevel1Fixture(into: container)
@@ -104,9 +100,7 @@ struct OverruledValuesTests {
     @Test("No stop when the Level 2 file dropped every shared field", .usesIfDebugFatalErrorSpy)
     func droppedByLevel2() async throws {
         let container = PersistenceController(inMemory: true).container
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         loadOtherLevel2Values(into: container)
         let overruledValues: OverruledValues = await loadLevel1Fixture(into: container)

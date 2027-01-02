@@ -146,9 +146,7 @@ struct LevelLoaderTests {
         //
         // The spy is what makes the assertion possible at all: without it the guard's ifDebugFatalError
         // would abort the whole test run in a DEBUG build rather than fail this one test.
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         let persistenceController = PersistenceController(inMemory: true)
         for pass in 1...2 {
@@ -163,9 +161,7 @@ struct LevelLoaderTests {
     // A museum has no Level 2 file, so nothing in the second pass replaces the website that this test stores.
     @Test("A load pass ends by comparing the values that Level 2 overruled", .usesIfDebugFatalErrorSpy)
     func passComparesOverruledValues() async throws {
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() } // spy is process-global, so remove it promptly
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         let container = PersistenceController(inMemory: true).container
         await LevelLoader.loadAllLevels(usedContainer: container, isBeingTested: true, useOnlyInBundleFile: true)

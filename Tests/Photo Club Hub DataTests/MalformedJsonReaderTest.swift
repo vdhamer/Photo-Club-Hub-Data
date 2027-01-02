@@ -14,8 +14,8 @@ private let isBeingTested = true
 // Other reader suites feed *well-formed* bundled JSON. This suite exercises the error paths that
 // matter most for remotely-hosted, hand-edited JSON: garbage/truncated files and files missing a
 // required key. The readers route those failures through `ifDebugFatalError`, so where a diagnostic is
-// expected we install an `IfDebugFatalErrorSpy` (which records the message and returns the RELEASE-mode
-// path instead of crashing the test run) and assert on it. Where the input is *silently* tolerated
+// expected a trait installs an `IfDebugFatalErrorSpy` (which records the message and returns the RELEASE-mode
+// path instead of crashing the test run) and we assert on it. Where the input is *silently* tolerated
 // (SwiftyJSON turns unparseable text into a null document), we assert that no records are created and the
 // reader simply does nothing. See issue #783.
 //
@@ -96,9 +96,7 @@ private let isBeingTested = true
     func level0MissingIdString() {
         let bgContext = makeBackgroundContext(named: "expertiseMissingIdStringTest")
 
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() }
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         _ = Level0JsonReader(bgContext: bgContext,
                              fileName: "expertiseMissingIdStringTest",
@@ -153,9 +151,7 @@ private let isBeingTested = true
                                         town: "Nowhere",
                                         nickname: "garbageTest") // → loads garbageTest.level2.json
 
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() }
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         _ = Level2JsonReader(bgContext: bgContext,
                              organizationIdPlus: idPlus,
@@ -177,9 +173,7 @@ private let isBeingTested = true
                                         town: "Nowhere",
                                         nickname: "missingIdPlusTest") // → loads missingIdPlusTest.level2.json
 
-        let spy = makeIfDebugFatalErrorSpy()
-        installIfDebugFatalErrorSpy(spy)
-        defer { removeIfDebugFatalErrorSpy() }
+        let spy = UsesIfDebugFatalErrorSpy.spy
 
         _ = Level2JsonReader(bgContext: bgContext,
                              organizationIdPlus: idPlus,
