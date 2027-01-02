@@ -99,6 +99,7 @@ TESTS
 * New `Level1CoordinatesTest`, with the new fixture `coordinatesMissingTest.level1.json`, checks Level 1 records without `coordinates` or without a `longitude`.
 * `Level2JsonReaderTest` now also checks that a Level 2 file can supply every field that it shares with Level 1: the website, the Wikipedia link, `maintainerEmail`, the Fotobond number, the coordinates and the remarks.
 * `CoreDataMigrationTest` checks the defaults of the new attributes, and that a renamed one keeps its value.
+* The trait `.usesIfDebugFatalErrorSpy` now installs and removes the spy itself, and a test gets it from `UsesIfDebugFatalErrorSpy.spy` (Data#145). Until now 36 tests each did that in three lines, and nothing checked that they also had the trait.
 * Fixtures `clubTemplatesTest.level1.json`, `TemplateMaxTest.level2.json` and `fgWaalreTest.level2.json` now agree with each other: the template club's nickname, website, Wikipedia link and remarks, and Mariet's website. `Level1JsonReaderTest` looks the template club up by its new nickname, `TemplateMaxTest`.
 
 DOCUMENTATION
