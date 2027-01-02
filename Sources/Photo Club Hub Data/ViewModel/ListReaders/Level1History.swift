@@ -5,8 +5,6 @@
 //  Created by Peter van den Hamer on 06/01/2026.
 //
 
-import os // for OSAllocatedUnfairLock (a Mutex predecessor)
-
 /// One entry per level1.json file that this load pass has visited, holding what happened to that file.
 ///
 /// It has two uses. As a set of file names it is the visited-file guard: the Include tree cannot load a file
@@ -54,12 +52,7 @@ final public class Level1History: Sendable {
     }
 
     // Keyed by file name: the key is all the visited-file guard checks. The value holds the rest.
-    //
-    // OSAllocatedUnfairLock rather than Mutex: now that an instance is threaded through a pass it
-    // appears in `load(...)`'s signature, and this package supports iOS 17. Mutex requires iOS 18,
-    // and a type gated to iOS 18 cannot be a parameter of un-gated public API.
-    // So... consider switching back to Mutex as soon as iOS 17 is no longer supported.
-    private let visitedFiles = OSAllocatedUnfairLock<[String: VisitedFile]>(initialState: [:])
+    private let visitedFiles: any LockedState<[String: VisitedFile]> = makeLockedState([:])
 
     /// The values in this pass's Level 1 files that a Level 2 file overrules (Data#143).
     /// It starts empty, is filled while Level 1 loads, and is read once Level 2 has loaded.

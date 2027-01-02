@@ -11,7 +11,6 @@
 import Testing // for macros like `expect`
 @testable import Photo_Club_Hub_Data
 import CoreData // for NSManagedObjectContext
-import os // for OSAllocatedUnfairLock
 
 @MainActor @Suite("Tests Organization.findCreateUpdate & Organization.find") struct OrganizationFindCreateUpdateTests {
 
@@ -41,7 +40,7 @@ import os // for OSAllocatedUnfairLock
     // A save with nothing changed is what Data#123 is about, and it
     // can't be seen in changedValues(), which is empty both before and after such a save.
     private func savesOfViewContext(during body: () -> Void) -> Int {
-        let saves: OSAllocatedUnfairLock<Int> = OSAllocatedUnfairLock(initialState: 0)
+        let saves: any LockedState<Int> = makeLockedState(0)
         let observer = NotificationCenter.default.addObserver(forName: .NSManagedObjectContextDidSave,
                                                              object: viewContext, queue: nil) { _ in
             saves.withLock { $0 += 1 } // atomically increment counter

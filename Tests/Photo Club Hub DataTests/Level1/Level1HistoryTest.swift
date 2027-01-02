@@ -15,11 +15,6 @@ import Testing
 //
 // These tests construct their own Level1History instances, which is now also how the loaders use it:
 // one instance per load pass rather than a process-wide singleton (Data#12).
-//
-// The tests used to be gated behind `.enabled(if:)` traits because Level1History was annotated
-// @available(iOS 18, macOS 15, *) for its use of `Mutex`, while this package supports iOS 17. It now uses
-// OSAllocatedUnfairLock (iOS 16+) so that it can appear in un-gated public signatures,
-// and the availability gating is gone with it.
 @Suite("Tests the Level1History recursion/duplicate guard") struct Level1HistoryTests {
 
     // The first visit to a file finds "not yet visited"; the second visit to the SAME file is "visited".

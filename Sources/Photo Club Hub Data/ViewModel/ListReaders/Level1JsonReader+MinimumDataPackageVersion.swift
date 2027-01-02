@@ -6,7 +6,6 @@
 //
 
 import SwiftyJSON // for JSON struct
-import os         // for OSAllocatedUnfairLock (a Mutex predecessor)
 
 // Everything about the optional `minimumDataPackageVersion` in a Level 1 file's header (Data#107),
 // presented in the order it happens during a load pass:
@@ -96,7 +95,7 @@ extension Level1JsonReader {
 
 extension LevelLoader {
 
-    private static let latestNewerPackageRequest = OSAllocatedUnfairLock<NewerPackageRequest?>(initialState: nil)
+    private static let latestNewerPackageRequest: any LockedState<NewerPackageRequest?> = makeLockedState(nil)
 
     /// The highest Data package version that a Level 1 file of the latest `loadAllLevels` pass requested, above the
     /// version of this build, with the name of a file that asked for it; or nil if no file did (Data#107).
