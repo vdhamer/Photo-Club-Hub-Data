@@ -17,16 +17,36 @@ extension Organization {
 
     // MARK: - findCreateUpdate() and private update()
 
-    // Find existing organization or create a new one.
-    // Update new or existing organization's attributes.
-    // Thin wrapper that hops onto the context's own queue, so this is safe to call from any thread.
+    /// Find existing organization or create a new one.
+    /// Update new or existing organization's attributes.
+    /// Thin wrapper that hops onto the context's own queue, so this is safe to call from any thread.
+    /// - Parameters:
+    ///   - idPlus: The full name and town identify the organization.
+    ///     The nickname doesn't: it is updated like other attributes, but an empty one leaves the stored one unchanged.
+    ///   - coordinates: (0, 0) means that no coordinates are supplied.
+    ///   - obsolete: Always written, so omitting it resets a stored `true` to `false`.
+    ///     The flag is only stored: nothing removes obsolete organizations yet (Data#39).
+    ///   - pinned: Always written, so omitting it unpins the organization.
+    ///   - fileLevel: The level of the file that is currently being loaded (.level1 or .level2).
+    ///     It isn't stored itself: `update` compares it with the stored `<field>DataSourceLevel` attributes, and may
+    ///     copy it into them.
+    ///     It is used for the coordinates and for the optional fields that both levels can supply
+    ///     (Organization+DataSourceLevel.swift).
+    ///     A missing field then means that the file no longer has it, so a value from that level is cleared.
+    ///     nil means the caller isn't passing on a file's fields: it only looks up or creates the organization,
+    ///     or makes a sample one for a preview or test.
+    ///     It writes what it supplies, and missing coordinates or optional fields stay unchanged.
+    ///   - overruledValues: Collects the values that aren't stored because a higher level holds the field.
+    ///     nil if nothing compares them afterwards.
     public static func findCreateUpdate(context: NSManagedObjectContext, // can be foreground or background context
                                         organizationTypeEnum: OrganizationTypeEnum,
                                         idPlus: OrganizationIdPlus,
                                         coordinates: CLLocationCoordinate2D = CLLocationCoordinate2DMake(0, 0),
-                                        obsolete: Bool = false, // can remove records for removed org's
+                                        obsolete: Bool = false,
                                         optionalFields: OrganizationOptionalFields = OrganizationOptionalFields(),
-                                        pinned: Bool = false) -> Organization {
+                                        pinned: Bool = false,
+                                        fileLevel: DataSourceLevel? = nil,
+                                        overruledValues: OverruledValues? = nil) -> Organization {
         // Safe: performAndWait runs synchronously on the context's queue; nothing actually escapes.
         // performAndWait is synchronous and reentrant on this context's queue,
         // so findCreateUpdate_() is never called concurrently or after return.
@@ -38,7 +58,9 @@ extension Organization {
                               coordinates: coordinates,
                               obsolete: obsolete,
                               optionalFields: optionalFields,
-                              pinned: pinned)
+                              pinned: pinned,
+                              fileLevel: fileLevel,
+                              overruledValues: overruledValues)
         }
     }
 
@@ -46,9 +68,11 @@ extension Organization {
                                           organizationTypeEnum: OrganizationTypeEnum,
                                           idPlus: OrganizationIdPlus,
                                           coordinates: CLLocationCoordinate2D = CLLocationCoordinate2DMake(0, 0),
-                                          obsolete: Bool = false, // can remove records for removed org's
+                                          obsolete: Bool = false,
                                           optionalFields: OrganizationOptionalFields = OrganizationOptionalFields(),
-                                          pinned: Bool = false) -> Organization {
+                                          pinned: Bool = false,
+                                          fileLevel: DataSourceLevel? = nil,
+                                          overruledValues: OverruledValues? = nil) -> Organization {
 
         let predicateFormat: String = "fullName_ = %@ AND town_ = %@" // avoid localization
         // Note that organizationType is not an identifying attribute.
@@ -75,7 +99,9 @@ extension Organization {
                                    coordinates: coordinates,
                                    obsolete: obsolete,
                                    optionalFields: optionalFields,
-                                   pinned: pinned) {
+                                   pinned: pinned,
+                                   fileLevel: fileLevel,
+                                   overruledValues: overruledValues) {
                 print("""
                   \(organization.fullNameTown): Successfully updated existing organization \(organization.fullName)
                   """)
@@ -102,7 +128,9 @@ extension Organization {
                                     coordinates: coordinates,
                                     obsolete: obsolete,
                                     optionalFields: optionalFields,
-                                    pinned: pinned)
+                                    pinned: pinned,
+                                    fileLevel: fileLevel,
+                                    overruledValues: overruledValues)
             print("\(organization.fullNameTown): Successfully created new \(organizationTypeEnum.rawValue)")
             return organization
         }
@@ -114,9 +142,11 @@ extension Organization {
                         organizationTypeEnum: OrganizationTypeEnum,
                         nickName: String,
                         coordinates: CLLocationCoordinate2D,
-                        obsolete: Bool, // used to remove records for org's that disappeared
+                        obsolete: Bool,
                         optionalFields: OrganizationOptionalFields,
-                        pinned: Bool) -> Bool {
+                        pinned: Bool,
+                        fileLevel: DataSourceLevel?,
+                        overruledValues: OverruledValues?) -> Bool {
 
         var modified: Bool = false
 
@@ -133,10 +163,12 @@ extension Organization {
                                abs(self.longitude_ - coordinates.longitude)
         // A file that lets go of the coordinates resets them to (0,0). A marker on Null Island shows that a file lacks
         // its mandatory coordinates, just like on a new install. If Level 1 has them, they arrive on the next launch.
-        if shouldWrite("coordinates", \.coordinatesDataSourceLevel, fileLevel: optionalFields.fileLevel,
+        if shouldWrite("coordinates", \.coordinatesDataSourceLevel, fileLevel: fileLevel,
                        isSupplied: coordinatesProvided, isDifferent: deltaCoordinates > 0.000001,
-                       values: { (stored: "\(self.latitude_), \(self.longitude_)",
-                                  file: "\(coordinates.latitude), \(coordinates.longitude)") }) {
+                       fileText: "\(coordinates.latitude), \(coordinates.longitude)",
+                       storedText: { $0.coordinatesDataSourceLevel == Self.noDataSourceLevel ? nil :
+                                     "\($0.latitude_), \($0.longitude_)" },
+                       overruledValues: overruledValues) {
             self.longitude_ = coordinates.longitude
             self.latitude_  = coordinates.latitude
             modified = true }
@@ -175,11 +207,11 @@ extension Organization {
         // This check runs for every caller, because a Level 2 file can supply a website that Level 1 lists as bad.
         // A bad website counts as not supplied, so a Level 2 file that only has a bad one lets go of the field.
         let website: URL? = optionalFields.organizationWebsite.flatMap { isBadListed($0) ? nil : $0 }
-        if shouldWrite("website", \.organizationWebsiteDataSourceLevel, fileLevel: optionalFields.fileLevel,
+        if shouldWrite("website", \.organizationWebsiteDataSourceLevel, fileLevel: fileLevel,
                        isSupplied: website != nil, isDifferent: self.organizationWebsite != website,
-                       isEquivalent: self.organizationWebsite?.canonicalString == website?.canonicalString,
-                       values: { (stored: self.organizationWebsite?.absoluteString ?? "none",
-                                  file: website?.absoluteString ?? "none") }) {
+                       fileText: website?.canonicalString,
+                       storedText: { $0.organizationWebsite?.canonicalString },
+                       overruledValues: overruledValues) {
             self.organizationWebsite = website
             modified = true }
 
@@ -188,11 +220,10 @@ extension Organization {
             modified = true }
 
         let wikiURL: URL? = optionalFields.wikipedia
-        if shouldWrite("Wikipedia link", \.wikipediaDataSourceLevel, fileLevel: optionalFields.fileLevel,
+        if shouldWrite("Wikipedia link", \.wikipediaDataSourceLevel, fileLevel: fileLevel,
                        isSupplied: wikiURL != nil, isDifferent: self.wikipedia != wikiURL,
-                       isEquivalent: self.wikipedia?.canonicalString == wikiURL?.canonicalString,
-                       values: { (stored: self.wikipedia?.absoluteString ?? "none",
-                                  file: wikiURL?.absoluteString ?? "none") }) {
+                       fileText: wikiURL?.canonicalString, storedText: { $0.wikipedia?.canonicalString },
+                       overruledValues: overruledValues) {
             self.wikipedia = wikiURL
             modified = true }
 
@@ -200,19 +231,21 @@ extension Organization {
         // nil means the file has no key, and "" counts as no key.
         // A file that held the address and now has none clears it, as for the other fields.
         let maintainerEmail: String? = optionalFields.maintainerEmail.flatMap { $0.isEmpty ? nil : $0 }
-        if shouldWrite("maintainerEmail", \.maintainerEmailDataSourceLevel, fileLevel: optionalFields.fileLevel,
+        if shouldWrite("maintainerEmail", \.maintainerEmailDataSourceLevel, fileLevel: fileLevel,
                        isSupplied: maintainerEmail != nil, isDifferent: self.maintainerEmail != maintainerEmail,
-                       values: { (stored: self.maintainerEmail ?? "none", file: maintainerEmail ?? "none") }) {
+                       fileText: maintainerEmail, storedText: { $0.maintainerEmail },
+                       overruledValues: overruledValues) {
             self.maintainerEmail = maintainerEmail
             modified = true }
 
         let fotobondClubNumber: FotobondClubNumber? = optionalFields.fotobondClubNumber
         if shouldWrite("Fotobond number", \.fotobondClubNumberDataSourceLevel,
-                       fileLevel: optionalFields.fileLevel,
+                       fileLevel: fileLevel,
                        isSupplied: fotobondClubNumber != nil,
                        isDifferent: self.fotobondClubNumber != fotobondClubNumber,
-                       values: { (stored: self.fotobondClubNumber?.id?.description ?? "none",
-                                  file: fotobondClubNumber?.id?.description ?? "none") }) {
+                       fileText: fotobondClubNumber?.id?.description,
+                       storedText: { $0.fotobondClubNumber?.id?.description },
+                       overruledValues: overruledValues) {
             self.fotobondClubNumber = fotobondClubNumber
             modified = true }
 
@@ -234,13 +267,14 @@ extension Organization {
                     organization: self,
                     language: language,
                     localizedString: localizedRemarkNewValue!,
-                    dataSourceLevel: optionalFields.fileLevel
+                    dataSourceLevel: fileLevel,
+                    overruledValues: overruledValues
                 )
                 if remarkNeedsPersisting { modified = true }
             }
         } // end of loop over remark in all provided languages
 
-        if let fileLevel = optionalFields.fileLevel {
+        if let fileLevel {
             let languages: [String] = optionalFields.localizedRemarks.map { $0["language"].stringValue.lowercased() }
             if deleteDroppedRemarks(keeping: languages, fileLevel: fileLevel) { modified = true }
         }
